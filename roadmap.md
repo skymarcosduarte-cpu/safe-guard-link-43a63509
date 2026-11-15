@@ -1,3 +1,10 @@
+# Internet gratuito México
+- [x] Ampliar a 1,509 sitios únicos: 975 de CDMX y 534 de ConéctateNL en 40 municipios; excluir una coordenada errónea y 30 puntos coincidentes. Conservar fuentes y fechas sin afirmar disponibilidad en tiempo real.
+- [x] Mostrar únicamente Internet gratuito en el selector y etiquetas, sin descripciones ni ventanas de detalle.
+- [x] Veintisiete pruebas pasan; capa real verificada en Nuevo León/escritorio y CDMX/móvil, sin ventanas de detalle y con retirada de marcadores al desactivar.
+- [ ] Incorporar el catálogo nacional CFE PAIG: datos.gob.mx y el mapa CFE rechazan la descarga (403); importador preparado con plazos y conservación por fuente. No hay coordenadas verificadas para los otros 30 estados.
+- [ ] Verificar el selector desde la sesión del solicitante: no hay sesión y no pudo generarse para su cuenta.
+
 # CDMX advisories
 - [x] Fetch recent road, rain and transport publications with source and timestamps.
 - [x] Integrate transit panel and verify signed-in loading and unavailable-source states; normalization tests pass.

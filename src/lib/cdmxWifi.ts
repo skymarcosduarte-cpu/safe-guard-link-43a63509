@@ -57,6 +57,8 @@ export interface WifiPoint {
   sourceLabel?: string;
   sourceUpdatedAt?: string;
   retrievedAt?: string;
+  state?: string;
+  municipality?: string;
 }
 
 export interface WifiCatalog {
@@ -97,6 +99,10 @@ export function normalizeParkWifiRecords(records: unknown[], updatedAt: string, 
 }
 
 export function wifiCoverage(points: WifiPoint[]): string {
+  if (points.some(p => p.state && p.state !== 'Ciudad de México')) {
+    const states = [...new Set(points.map(p => p.state || 'Ciudad de México'))].sort((a, b) => a.localeCompare(b, 'es'));
+    return `${states.join(', ')} · cobertura parcial de México`;
+  }
   const boroughs = [...new Set(points.map(p => p.borough.replace(/^Alcald[ií]a\s+/i, '').trim()).filter(Boolean))];
   return `${boroughs.sort((a, b) => a.localeCompare(b, 'es')).join(', ')} · cobertura parcial de CDMX`;
 }

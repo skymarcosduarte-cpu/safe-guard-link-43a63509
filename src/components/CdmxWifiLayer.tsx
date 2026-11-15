@@ -36,7 +36,7 @@ export function CdmxWifiLayer({ map, enabled, onStatus }: Props) {
       try {
         let catalog = catalogRef.current;
         if (!catalog) {
-          const response = await fetch('/data/cdmx-wifi.json', { signal: controller.signal });
+          const response = await fetch('/data/mexico-wifi.json', { signal: controller.signal });
           if (!response.ok) throw new Error('No se pudo cargar el catálogo de Internet gratuito.');
           catalog = await response.json() as WifiCatalog;
           if (!catalog.points?.length || !catalog.retrievedAt) throw new Error('Catálogo de Internet no disponible.');
@@ -45,7 +45,6 @@ export function CdmxWifiLayer({ map, enabled, onStatus }: Props) {
         }
         if (disposed || !map) return;
         const points = catalog.points;
-        const date = new Date(catalog.retrievedAt).toLocaleDateString('es-MX');
         const bounds = L.latLngBounds(points.map(p => [p.lat, p.lng] as [number, number]));
         if (!map.getBounds().intersects(bounds)) map.fitBounds(bounds, { padding: [45, 90], maxZoom: 14 });
         group = L.layerGroup().addTo(map);
@@ -57,38 +56,12 @@ export function CdmxWifiLayer({ map, enabled, onStatus }: Props) {
           const visibleBounds = map.getBounds().pad(0.1);
           for (const point of points) {
             if (!visibleBounds.contains([point.lat, point.lng])) continue;
-            const popup = document.createElement('div');
-            popup.className = 'space-y-2 text-sm';
-            const title = document.createElement('strong');
-            title.textContent = point.name;
-            popup.append(title);
-            const pointDate = point.retrievedAt ? new Date(point.retrievedAt).toLocaleDateString('es-MX') : date;
-            const publication = point.sourceUpdatedAt ? `Datos de origen: ${new Date(point.sourceUpdatedAt).toLocaleDateString('es-MX')} · registro histórico` : '';
-            for (const text of ['Internet gratuito', point.address, point.borough, publication, point.reportedStatus, `Consulta: ${pointDate}`, 'Servicio no verificado en tiempo real.']) {
-              if (!text) continue;
-              const line = document.createElement('p');
-              line.textContent = text;
-              popup.append(line);
-            }
-            const source = document.createElement('a');
-            source.href = point.source ?? catalog.source;
-            source.target = '_blank';
-            source.rel = 'noopener noreferrer';
-            source.textContent = `Fuente: ${point.sourceLabel ?? 'Atlas de Riesgos CDMX'}`;
-            popup.append(source);
-            const directions = document.createElement('a');
-            directions.className = 'block';
-            directions.href = `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`;
-            directions.target = '_blank';
-            directions.rel = 'noopener noreferrer';
-            directions.textContent = 'Cómo llegar';
-            popup.append(directions);
             const tooltip = document.createElement('span');
-            tooltip.textContent = `Wi-Fi gratuito · ${point.name}`;
+            tooltip.textContent = 'Internet gratuito';
             L.circleMarker([point.lat, point.lng], {
               renderer, radius: 7, color: `hsl(${markerColor})`, fillColor: `hsl(${markerColor})`,
               fillOpacity: 0.85, weight: 2,
-            }).bindPopup(popup).bindTooltip(tooltip).addTo(group);
+            }).bindTooltip(tooltip).addTo(group);
           }
         };
         redraw();
