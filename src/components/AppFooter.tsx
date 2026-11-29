@@ -14,7 +14,7 @@ export const AppFooter = memo(forwardRef<HTMLElement, React.HTMLAttributes<HTMLE
           <a href="/info" className="text-primary hover:underline">
             v{APP_VERSION}
           </a>{" "}
-          · Powered by{" "}
+          · Powered by:{" "}
           <a
             href="https://auxilioenlinea.com"
             target="_blank"
