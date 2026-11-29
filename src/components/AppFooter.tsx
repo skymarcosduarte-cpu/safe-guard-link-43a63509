@@ -16,12 +16,12 @@ export const AppFooter = memo(forwardRef<HTMLElement, React.HTMLAttributes<HTMLE
           </a>{" "}
           · Powered by{" "}
           <a
-            href="https://marcosduarte.com"
+            href="https://auxilioenlinea.com"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            marcosduarte.com
+            auxilioenlinea.com
           </a>
         </p>
       </div>

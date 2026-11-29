@@ -30,7 +30,7 @@ import type { TabId } from '@/components/BottomNavigation';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { EmergencyNewsTicker } from '@/components/EmergencyNewsTicker';
-import { MatsLogo } from '@/components/MatsLogo';
+import auxilioLogo from '@/assets/auxilioenlinea-logo.png.asset.json';
 
 interface HomeScreenProps {
   onNavigate: (tab: TabId) => void;
@@ -508,8 +508,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             </Button>
           ))}
         </nav>
-        <div className="flex justify-center py-2 sm:py-4" aria-label="Logo de M.A.T.S.">
-          <MatsLogo size={168} className="w-[min(168px,28vw,12.6dvh)] max-w-full [&_img]:w-full [&_img]:h-auto" />
+        <div className="flex justify-center py-2 sm:py-4">
+          <Button asChild variant="link" className="h-auto w-full max-w-[360px] p-0 rounded-lg focus-visible:ring-ring">
+            <a href="https://auxilioenlinea.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar auxilioenlinea.com">
+              <img src={auxilioLogo.url} alt="auxilioenlinea.com — recursos para emergencias" width={1648} height={462} className="block w-full h-auto object-contain" />
+            </a>
+          </Button>
         </div>
       </div>
     </div>
