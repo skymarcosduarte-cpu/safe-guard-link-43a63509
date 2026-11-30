@@ -55,6 +55,14 @@ Deno.serve(async (req) => {
       const place = String(q.properties.place ?? "México");
       const when = new Date(q.properties.time);
 
+      // Same quake reported by another agency (e.g. pt… then us…): skip if a
+      // Mexican alert already went out for an event within ±5 minutes.
+      const lo = new Date(when.getTime() - 5 * 60000).toISOString();
+      const hi = new Date(when.getTime() + 5 * 60000).toISOString();
+      const { data: dup } = await supabase.from("quake_alerts_sent").select("event_id")
+        .gte("occurred_at", lo).lte("occurred_at", hi).limit(1);
+      if (dup && dup.length) continue;
+
       // Claim the event atomically; skip if already alerted
       const { error: claimErr } = await supabase.from("quake_alerts_sent")
         .insert({ event_id: id, magnitude: mag, place, occurred_at: when.toISOString() });
