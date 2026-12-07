@@ -336,7 +336,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="flex-1 overflow-auto pb-20">
+    <div className="flex-1 overflow-auto pb-24">
       <div className="mx-auto max-w-3xl px-4 pt-4 space-y-4">
         {/* Welcome Section */}
         <div className="space-y-2">
@@ -509,9 +509,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           ))}
         </nav>
         <div className="flex justify-center py-2 sm:py-4">
-          <Button asChild variant="link" className="h-auto w-full max-w-[360px] p-0 rounded-lg focus-visible:ring-ring">
+          <Button asChild variant="link" className="h-auto w-auto max-w-[190px] p-0 rounded-lg focus-visible:ring-ring sm:max-w-[280px]">
             <a href="https://auxilioenlinea.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar auxilioenlinea.com">
-              <img src={auxilioLogo.url} alt="auxilioenlinea.com — recursos para emergencias" width={1648} height={462} className="block w-full h-auto object-contain" />
+              <img src={auxilioLogo.url} alt="auxilioenlinea.com — recursos para emergencias" width={1648} height={462} className="block h-auto w-full max-w-[190px] object-contain sm:max-w-[280px]" />
             </a>
           </Button>
         </div>
