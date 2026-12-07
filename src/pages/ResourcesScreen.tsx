@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Phone, Radio, Cctv } from 'lucide-react';
+import { BookOpen, Phone, Radio, Cctv, HeartPulse } from 'lucide-react';
 import { SectionLanding, SectionLandingItem } from '@/components/SectionLanding';
 import { BackToHomeButton } from '@/components/BackToHomeButton';
 import EmergencyGuidesScreen from '@/components/EmergencyGuidesScreen';
 import EmergencyDirectory from '@/components/EmergencyDirectory';
 import MonitoringCenter from '@/components/MonitoringCenter';
+import RcpRhythm from '@/components/RcpRhythm';
 
-type SubView = 'landing' | 'guides' | 'directory' | 'zello' | 'monitoring';
+type SubView = 'landing' | 'guides' | 'directory' | 'zello' | 'monitoring' | 'rcp';
 
 interface ResourcesScreenProps {
   onGoHome?: () => void;
@@ -24,6 +25,15 @@ export default function ResourcesScreen({ onGoHome, initialSubView }: ResourcesS
   }, [initialSubView]);
 
   const items: SectionLandingItem[] = [
+    {
+      id: 'rcp',
+      label: 'Ritmo de compresiones',
+      description: 'RCP · 110 compresiones por minuto',
+      icon: <HeartPulse className="w-8 h-8 text-destructive-foreground" strokeWidth={2.5} />,
+      iconBg: 'bg-destructive',
+      borderColor: 'border-destructive/40',
+      onClick: () => setSubView('rcp'),
+    },
     {
       id: 'directory',
       label: 'Directorio PC y Cruz Roja',
@@ -61,6 +71,10 @@ export default function ResourcesScreen({ onGoHome, initialSubView }: ResourcesS
       onClick: () => window.open('https://on.zello.com/7lk8s2', '_blank', 'noopener,noreferrer'),
     },
   ];
+
+  if (subView === 'rcp') {
+    return <RcpRhythm onBack={() => setSubView('landing')} />;
+  }
 
   if (subView === 'guides') {
     return (
