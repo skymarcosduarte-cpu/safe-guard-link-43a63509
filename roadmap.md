@@ -1,7 +1,7 @@
 # Ritmo de compresiones RCP
 - [x] Incorporar en RecurSOS el metrónomo local a 110/min con sonido, pulso visual, vibración compatible y pantalla completa sin abrir otro sitio.
 - [x] Dos pruebas automatizadas pasan; recurso real probado aisladamente en teléfono y escritorio: sonido a 110/min, detención, pantalla completa y pausa al salir; sin errores ni desbordamiento.
-- [ ] Verificar acceso completo desde RecurSOS con sesión: creación de cuenta de prueba no autorizada.
+- [x] Acceso completo verificado con cuenta temporal autorizada en iPhone simulado: Inicio → RecurSOS → Ritmo de compresiones → Iniciar → Metrónomo activo → Detener → Metrónomo detenido.
 
 # Internet gratuito México
 - [x] Ampliar a 1,509 sitios únicos: 975 de CDMX y 534 de ConéctateNL en 40 municipios; excluir una coordenada errónea y 30 puntos coincidentes. Conservar fuentes y fechas sin afirmar disponibilidad en tiempo real.
