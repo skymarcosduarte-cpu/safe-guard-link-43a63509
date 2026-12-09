@@ -6,11 +6,12 @@ import { rpcWithAuthRetry } from '@/lib/rpcWithAuthRetry';
 import { calculateDistance } from '@/hooks/useLocation';
 import { getCachedCommunityTrips, cacheCommunityTrips } from '@/lib/offlineDataCache';
 import { applyPositionEstimation, type EstimatedPosition, type PositionHistoryPoint } from '@/hooks/usePositionEstimation';
+import type { TransitType } from '@/types';
 
 export interface ActiveTrip {
   id: string;
   user_id: string;
-  transit_type: 'ROAD' | 'FLIGHT' | 'HELICOPTER';
+  transit_type: TransitType;
   origin: string;
   destination: string;
   eta: string;
@@ -263,7 +264,7 @@ export function useActiveTrips() {
 
         return {
           ...trip,
-          transit_type: trip.transit_type as 'ROAD' | 'FLIGHT' | 'HELICOPTER',
+          transit_type: trip.transit_type as TransitType,
           nickname: nicknameMap.get(trip.user_id) || null,
           full_name: fullNameMap.get(trip.user_id) || null,
           current_lat: location?.lat || null,

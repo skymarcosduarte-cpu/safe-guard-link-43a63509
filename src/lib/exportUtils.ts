@@ -2,6 +2,7 @@
 // Export trip data as CSV or PDF
 
 import type { TransitTrip } from '@/types';
+import { getTransitTypeEmoji, getTransitTypeLabel, isGroundTransitType } from '@/lib/transit';
 
 /**
  * Format date for display
@@ -39,11 +40,11 @@ export function exportTripsAsCSV(trips: TransitTrip[]): void {
 
   const rows = trips.map(trip => [
     formatDate(trip.created_at),
-    trip.transit_type === 'ROAD' ? 'Carretera' : 'Vuelo',
+    getTransitTypeLabel(trip.transit_type),
     trip.origin,
     trip.destination,
     trip.status,
-    trip.transit_type === 'ROAD' ? (trip.plates || '-') : (trip.flight_number || '-'),
+    isGroundTransitType(trip.transit_type) ? (trip.plates || '-') : (trip.flight_number || '-'),
     trip.companions || '-',
     formatDate(trip.eta),
     trip.arrived_at ? formatDate(trip.arrived_at) : '-',
@@ -145,13 +146,13 @@ export function exportTripsAsPDF(trips: TransitTrip[]): void {
           ${trips.map(trip => `
             <tr>
               <td>${formatDate(trip.created_at)}</td>
-              <td>${trip.transit_type === 'ROAD' ? '🚗 Carretera' : '✈️ Vuelo'}</td>
+              <td>${getTransitTypeEmoji(trip.transit_type)} ${getTransitTypeLabel(trip.transit_type)}</td>
               <td>${trip.origin}</td>
               <td>${trip.destination}</td>
               <td class="status-${trip.status.toLowerCase()}">${trip.status}</td>
               <td>
-                ${trip.transit_type === 'ROAD' 
-                  ? `Placas: ${trip.plates || '-'}${trip.companions ? `<br>Acompañantes: ${trip.companions}` : ''}`
+                ${isGroundTransitType(trip.transit_type)
+                  ? `Placas: ${trip.plates || '-'}${trip.transit_type === 'BUS' && trip.airline ? `<br>Empresa: ${trip.airline}` : ''}${trip.companions ? `<br>Acompañantes: ${trip.companions}` : ''}`
                   : `Vuelo: ${trip.flight_number || '-'}${trip.airline ? `<br>Aerolínea: ${trip.airline}` : ''}`
                 }
               </td>

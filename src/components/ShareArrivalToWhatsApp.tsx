@@ -3,10 +3,12 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { MessageCircle, CheckCircle, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { TransitType } from '@/types';
+import { getTransitTypeEmoji, getTransitTypeLabel, isGroundTransitType } from '@/lib/transit';
 
 interface ArrivalTripDetails {
   id: string;
-  transitType: 'ROAD' | 'FLIGHT' | 'HELICOPTER';
+  transitType: TransitType;
   origin: string;
   destination: string;
   eta: string;
@@ -89,11 +91,12 @@ export const ShareArrivalToWhatsApp: React.FC<ShareArrivalToWhatsAppProps> = ({
 
     let message = '';
 
-    if (trip.transitType === 'ROAD') {
-      // Road trip arrival message
+    if (isGroundTransitType(trip.transitType)) {
+      const transitEmoji = getTransitTypeEmoji(trip.transitType);
+      const transitLabel = getTransitTypeLabel(trip.transitType);
       const vehicleLabel = trip.vehicleType 
-        ? VEHICLE_TYPE_LABELS[trip.vehicleType.toLowerCase()] || `🚗 ${trip.vehicleType}`
-        : '🚗 Vehículo';
+        ? VEHICLE_TYPE_LABELS[trip.vehicleType.toLowerCase()] || `${transitEmoji} ${trip.vehicleType}`
+        : `${transitEmoji} ${transitLabel}`;
 
       message = `✅ *¡LLEGUÉ A MI DESTINO!* ✅\n`;
       message += `━━━━━━━━━━━━━━━━━━\n\n`;
@@ -109,7 +112,11 @@ export const ShareArrivalToWhatsApp: React.FC<ShareArrivalToWhatsAppProps> = ({
       message += `🏁 *Llegada real:* ${arrivedFormatted}\n`;
       message += `${statusEmoji} *Estado:* ${statusText}\n\n`;
       
-      message += `🚙 *Vehículo:* ${vehicleLabel}\n`;
+      message += `${getTransitTypeEmoji(trip.transitType)} *Vehículo:* ${vehicleLabel}\n`;
+
+      if (trip.transitType === 'BUS' && trip.airline) {
+        message += `🏢 *Empresa:* ${trip.airline}\n`;
+      }
       
       if (trip.plates) {
         message += `🔢 *Placas:* ${trip.plates.toUpperCase()}\n`;

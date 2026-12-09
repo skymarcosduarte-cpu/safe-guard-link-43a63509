@@ -1,3 +1,8 @@
+# Tránsito Seguro: autobús y medios de transporte
+- [x] Registrar Auto, Avión, Helicóptero, Bicicleta, Moto y Autobús con un ícono propio para cada opción.
+- [x] Guardar empresa y placas del autobús; mostrar los datos en tarjetas, mapa, enlace y mensajes compartidos.
+- [x] Cincuenta y nueve pruebas pasan; viaje real de autobús creado y leído en teléfono simulado con empresa ADO Prueba y placas BUS-777; dato de prueba eliminado.
+
 # Ritmo de compresiones RCP
 - [x] Incorporar en RecurSOS el metrónomo local a 110/min con sonido, pulso visual, vibración compatible y pantalla completa sin abrir otro sitio.
 - [x] Dos pruebas automatizadas pasan; recurso real probado aisladamente en teléfono y escritorio: sonido a 110/min, detención, pantalla completa y pausa al salir; sin errores ni desbordamiento.

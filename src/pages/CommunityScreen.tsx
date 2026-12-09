@@ -7,6 +7,8 @@ import {
   Clock, User, AlertTriangle, Megaphone, Trash2, Bell, Check, ShoppingCart, Car, Plane, MapPin, Navigation, Map, Route, Share2, Copy, ExternalLink, ImagePlus, X, Send, Gift, MessageCircle, ZoomIn, ChevronLeft, ChevronRight, Newspaper, ArrowLeft, Clipboard, Link, Video, Play, Pencil
 } from 'lucide-react';
 import { BackToHomeButton } from '@/components/BackToHomeButton';
+import { TransitTypeIcon } from '@/components/TransitTypeIcon';
+import { getTransitTypeEmoji, isGroundTransitType } from '@/lib/transit';
 import { ImageGalleryViewer } from '@/components/ImageGalleryViewer';
 import { MarketScreen } from '@/pages/MarketScreen';
 import { Button } from '@/components/ui/button';
@@ -1017,7 +1019,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({ userRole = 'SO
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-xl flex-shrink-0 relative">
-                          {trip.transit_type === 'FLIGHT' ? '✈️' : '🚗'}
+                          {getTransitTypeEmoji(trip.transit_type)}
                           {hasLocation && (
                             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-safe rounded-full border-2 border-background animate-pulse" />
                           )}
@@ -1307,11 +1309,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({ userRole = 'SO
           <DialogContent className="max-w-lg max-h-[90vh] overflow-auto bg-card">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                {selectedTrip.transit_type === 'FLIGHT' ? (
-                  <Plane className="w-5 h-5 text-primary" />
-                ) : (
-                  <Car className="w-5 h-5 text-primary" />
-                )}
+                <TransitTypeIcon type={selectedTrip.transit_type} className="w-5 h-5 text-primary" />
                 Viaje de {selectedTrip.nickname || 'Usuario'}
               </DialogTitle>
             </DialogHeader>
@@ -1459,11 +1457,22 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({ userRole = 'SO
                   </div>
                 )}
                 
-                {/* Vehicle Info */}
-                {selectedTrip.transit_type === 'ROAD' && selectedTrip.plates && (
+                {/* Bus company */}
+                {selectedTrip.transit_type === 'BUS' && selectedTrip.airline && (
                   <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                     <div className="flex items-center gap-2">
-                      <Car className="w-5 h-5 text-amber-500" />
+                      <span className="text-lg">🚌</span>
+                      <span className="text-sm">Empresa</span>
+                    </div>
+                    <span className="font-medium">{selectedTrip.airline}</span>
+                  </div>
+                )}
+
+                {/* Vehicle Info */}
+                {isGroundTransitType(selectedTrip.transit_type) && selectedTrip.plates && (
+                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <TransitTypeIcon type={selectedTrip.transit_type} className="w-5 h-5 text-amber-500" />
                       <span className="text-sm">Placas</span>
                     </div>
                     <span className="font-medium">{selectedTrip.plates}</span>

@@ -10,6 +10,7 @@ import { type ActiveTrip } from '@/hooks/useActiveTrips';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { GeoPosition } from '@/types';
+import { getTransitTypeEmoji } from '@/lib/transit';
 
 interface CommunityTripsMapProps {
   trips: ActiveTrip[];
@@ -23,7 +24,7 @@ interface CommunityTripsMapProps {
 function createTravelerMarker(trip: ActiveTrip): L.DivIcon {
   const nickname = trip.nickname || 'Viajero';
   const initial = nickname.charAt(0).toUpperCase();
-  const emoji = trip.transit_type === 'FLIGHT' ? '✈️' : '🚗';
+  const emoji = getTransitTypeEmoji(trip.transit_type);
   
   // Check if position is estimated
   const isEstimated = trip.is_position_estimated || false;
@@ -398,7 +399,7 @@ export const CommunityTripsMap: React.FC<CommunityTripsMapProps> = ({
       const popupContent = `
         <div style="min-width: 180px; font-family: system-ui, sans-serif;">
           <div style="font-weight: bold; font-size: 14px; margin-bottom: 8px;">
-            ${trip.transit_type === 'FLIGHT' ? '✈️' : '🚗'} ${trip.nickname || 'Viajero'}
+            ${getTransitTypeEmoji(trip.transit_type)} ${trip.nickname || 'Viajero'}
           </div>
           <div style="font-size: 12px; color: #666; margin-bottom: 4px;">
             <strong>Origen:</strong> ${trip.origin}
@@ -670,7 +671,7 @@ export const CommunityTripsMap: React.FC<CommunityTripsMapProps> = ({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-lg">
-                      {trip.transit_type === 'FLIGHT' ? '✈️' : '🚗'}
+                      {getTransitTypeEmoji(trip.transit_type)}
                     </span>
                     <div className="truncate">
                       <div className="font-medium text-sm truncate">

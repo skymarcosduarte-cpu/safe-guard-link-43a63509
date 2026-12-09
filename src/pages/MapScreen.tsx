@@ -10,7 +10,8 @@ import { MapControlsMenu } from '@/components/MapControlsMenu';
 import { ImOkButton } from '@/components/ImOkButton';
 import { GlobalHazardPanel } from '@/components/GlobalHazardPanel';
 import { useLocation } from '@/hooks/useLocation';
-import type { GeoPosition } from '@/types';
+import type { GeoPosition, TransitType } from '@/types';
+import { getTransitTypeEmoji, getTransitTypeLabel } from '@/lib/transit';
 import { useUserLocations, useHelpRequests, useRoadReports, useMedicalProviders, usePanicEvents, useActiveResponders } from '@/hooks/useRealtime';
 import { useActiveTrips } from '@/hooks/useActiveTrips';
 import { useEmergencyResponse } from '@/hooks/useEmergencyResponse';
@@ -433,7 +434,7 @@ const createTransitIcon = (
   updatedAgo?: string, 
   speedKmh?: number | null,
   staleMinutes?: number,
-  transitType?: 'ROAD' | 'FLIGHT' | 'HELICOPTER'
+  transitType?: TransitType
 ) => {
   const hasSpeed = speedKmh && speedKmh > 3; // Only show if moving faster than 3 km/h
   const speedText = hasSpeed ? `${Math.round(speedKmh!)} km/h` : null;
@@ -505,21 +506,7 @@ const createTransitIcon = (
           box-shadow: ${isSignalLost ? `0 0 12px ${bgColor}, 0 2px 8px rgba(0,0,0,0.3)` : (isCurrentUser ? '0 0 12px #fbbf24, 0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.3)')};
           animation: ${animation};
         ">
-          ${transitType === 'FLIGHT' ? `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
-            </svg>
-          ` : transitType === 'HELICOPTER' ? `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3h18M12 3v7M5 10h14l-2 4H7l-2-4zM7 14v3a2 2 0 002 2h6a2 2 0 002-2v-3M9 19v2M15 19v2"/>
-            </svg>
-          ` : `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C1.4 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/>
-              <circle cx="7" cy="17" r="2"/>
-              <circle cx="17" cy="17" r="2"/>
-            </svg>
-          `}
+          <span style="font-size: 16px; line-height: 1;" aria-hidden="true">${getTransitTypeEmoji(transitType)}</span>
         </div>
         ${isSignalLost ? `
           <div style="
@@ -2061,9 +2048,9 @@ export const MapScreen: React.FC<MapScreenProps> = ({ className, respondersToMyA
       if (isInTransit) {
         // Look up transit type from active trips
         const userTrip = activeTrips.find(t => t.user_id === loc.user_id);
-        const transitType = userTrip?.transit_type as 'ROAD' | 'FLIGHT' | 'HELICOPTER' | undefined;
+        const transitType = userTrip?.transit_type;
         icon = createTransitIcon(isMe, isMe ? undefined : updatedAgo, speedKmh, diffMin, transitType);
-        roleLabel = transitType === 'FLIGHT' ? 'En vuelo' : transitType === 'HELICOPTER' ? 'En helicóptero' : 'En tránsito';
+        roleLabel = transitType ? `En ${getTransitTypeLabel(transitType).toLowerCase()}` : 'En tránsito';
         bgColor = diffMin >= 30 ? '#ef4444' : (diffMin >= 10 ? '#f97316' : '#f59e0b');
         badgeColor = bgColor;
       } else if (primarySpecialty) {
@@ -2480,16 +2467,19 @@ export const MapScreen: React.FC<MapScreenProps> = ({ className, respondersToMyA
       const routePoints: [number, number][] = [originPos, destPos];
 
       const displayName = trip.nickname || 'Usuario';
-      const transitType = trip.transit_type === 'FLIGHT' ? '✈️' : '🚗';
+      const transitType = getTransitTypeEmoji(trip.transit_type);
       const etaText = new Date(trip.eta).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
       const etaDate = new Date(trip.eta).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
       // Build detailed popup content for route
-      const vehicleInfo = trip.vehicle_type ? `<div style="font-size: 11px; margin-top: 4px;">🚙 ${sanitize(trip.vehicle_type)}</div>` : '';
+      const vehicleInfo = trip.vehicle_type ? `<div style="font-size: 11px; margin-top: 4px;">${getTransitTypeEmoji(trip.transit_type)} ${sanitize(trip.vehicle_type)}</div>` : '';
       const platesInfo = trip.plates ? `<div style="font-size: 11px; color: #666;">Placas: <strong>${sanitize(trip.plates)}</strong></div>` : '';
       const companionsInfo = trip.companions ? `<div style="font-size: 11px; color: #666; margin-top: 4px;">👥 ${sanitize(trip.companions)}</div>` : '';
       const flightInfo = trip.transit_type === 'FLIGHT' && trip.airline 
         ? `<div style="font-size: 11px; margin-top: 4px;">✈️ ${sanitize(trip.airline)} ${trip.flight_number ? sanitize(trip.flight_number) : ''}</div>` 
+        : '';
+      const busCompanyInfo = trip.transit_type === 'BUS' && trip.airline
+        ? `<div style="font-size: 11px; margin-top: 4px;">🚌 Empresa: ${sanitize(trip.airline)}</div>`
         : '';
 
       const routePopupContent = `
@@ -2508,6 +2498,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({ className, respondersToMyA
           ${vehicleInfo}
           ${platesInfo}
           ${flightInfo}
+          ${busCompanyInfo}
           ${companionsInfo}
         </div>
       `;

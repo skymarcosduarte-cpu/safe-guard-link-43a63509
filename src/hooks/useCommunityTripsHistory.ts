@@ -3,11 +3,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { rpcWithAuthRetry } from '@/lib/rpcWithAuthRetry';
+import type { TransitType } from '@/types';
 
 export interface CommunityTripHistory {
   id: string;
   user_id: string;
-  transit_type: 'ROAD' | 'FLIGHT' | 'HELICOPTER';
+  transit_type: TransitType;
   origin: string;
   destination: string;
   eta: string;
@@ -105,7 +106,7 @@ export function useCommunityTripsHistory() {
 
         return {
           ...trip,
-          transit_type: trip.transit_type as 'ROAD' | 'FLIGHT' | 'HELICOPTER',
+          transit_type: trip.transit_type as TransitType,
           nickname: nicknameMap.get(trip.user_id) || null,
           is_delayed: isDelayed,
         };

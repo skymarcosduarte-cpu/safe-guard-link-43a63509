@@ -2,14 +2,9 @@
 // Road + Flight transit tracking with incident reports
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Car, Plane, AlertTriangle, Plus, MapPin, Clock, Loader2, ThumbsUp, Download, FileText, Navigation, Pencil, Trash2, MoreVertical, History, Filter, Calendar, CheckCircle, XCircle, Route, Map, Users, ChevronDown, Gauge, Mic, MicOff, MessageCircle, Share2, X, ExternalLink } from 'lucide-react';
-// Helicopter SVG icon (not in lucide)
-const HelicopterIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M3 3h18M12 3v7M5 10h14l-2 4H7l-2-4zM7 14v3a2 2 0 002 2h6a2 2 0 002-2v-3M9 19v2M15 19v2" />
-  </svg>
-);
+import { Car, AlertTriangle, Plus, MapPin, Clock, Loader2, ThumbsUp, Download, FileText, Navigation, Pencil, Trash2, MoreVertical, History, Filter, Calendar, CheckCircle, XCircle, Route, Map, Users, ChevronDown, Gauge, Mic, MicOff, MessageCircle, Share2, X, ExternalLink } from 'lucide-react';
 import { CdmxAdvisories } from '@/components/CdmxAdvisories';
+import { TransitTypeIcon } from '@/components/TransitTypeIcon';
 import { BackToHomeButton } from '@/components/BackToHomeButton';
 import { ShareTripToWhatsApp } from '@/components/ShareTripToWhatsApp';
 import { ShareArrivalToWhatsApp } from '@/components/ShareArrivalToWhatsApp';
@@ -53,6 +48,13 @@ import type { TransitType, ReportCategory, ReportSeverity, UserRole } from '@/ty
 import { cn } from '@/lib/utils';
 import { dateTimeLocalToISOString, defaultDateTimeLocal } from '@/lib/datetimeLocal';
 import { getCachedMyTrips, cacheMyTrips } from '@/lib/offlineDataCache';
+import {
+  buildTransitTypeFields,
+  getTransitTypeEmoji,
+  isAirTransitType,
+  isGroundTransitType,
+  TRANSIT_TYPE_OPTIONS,
+} from '@/lib/transit';
 
 const REPORT_CATEGORIES: { value: ReportCategory; label: string; emoji: string }[] = [
   { value: 'BLOCKADE', label: 'Bloqueo', emoji: '🚧' },
@@ -524,13 +526,14 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
     if (submitting) return;
 
     console.log('[TransitScreen] Start trip button pressed', { eta: tripForm.eta, transitType });
+    const groundTrip = isGroundTransitType(transitType);
 
     // Validate required fields first
-    if (transitType === 'ROAD' && !tripForm.origin?.trim()) {
+    if (groundTrip && !tripForm.origin?.trim()) {
       toast.error('Se requiere origen', { description: 'Indica de dónde sales.' });
       return;
     }
-    if (transitType === 'ROAD' && !tripForm.destination?.trim()) {
+    if (groundTrip && !tripForm.destination?.trim()) {
       toast.error('Se requiere destino', { description: 'Indica a dónde vas.' });
       return;
     }
@@ -637,7 +640,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
       let boardingPassUrl: string | null = null;
 
       // Upload vehicle photo if provided (for road trips)
-      if (transitType === 'ROAD' && vehiclePhoto.length > 0) {
+      if (groundTrip && vehiclePhoto.length > 0) {
         try {
           const photo = vehiclePhoto[0];
           const fileName = `vehicle_${user.id}_${Date.now()}_${photo.name || 'photo.jpg'}`;
@@ -738,27 +741,17 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
       const tripData = {
         user_id: user.id,
         transit_type: transitType,
-        origin: transitType === 'ROAD' ? tripForm.origin : tripForm.departureAirport,
-        destination: transitType === 'ROAD' ? tripForm.destination : tripForm.arrivalAirport,
+        ...buildTransitTypeFields(transitType, tripForm),
         eta: (() => {
           const iso = dateTimeLocalToISOString(tripForm.eta);
           if (!iso) throw new Error('ETA inválida');
           return iso;
         })(),
         status: 'ACTIVE',
-        plates: transitType === 'ROAD' ? tripForm.plates : null,
-        // For flights, reuse `plates` column to persist optional aircraft registration (matrícula)
-        ...(transitType === 'FLIGHT' ? { plates: tripForm.plates?.trim() || null } : {}),
-        companions: tripForm.companions || null,
-        vehicle_type: transitType === 'ROAD' ? tripForm.vehicleType : null,
-        airline: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? tripForm.airline : null,
-        flight_number: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? tripForm.flightNumber : null,
-        departure_airport: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? tripForm.departureAirport : null,
-        arrival_airport: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? tripForm.arrivalAirport : null,
-        origin_lat: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? (flightOriginLat ?? pos.lat) : (tripForm.originLat ?? pos.lat),
-        origin_lng: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? (flightOriginLng ?? pos.lng) : (tripForm.originLng ?? pos.lng),
-        destination_lat: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? flightDestLat : tripForm.destinationLat,
-        destination_lng: (transitType === 'FLIGHT' || transitType === 'HELICOPTER') ? flightDestLng : tripForm.destinationLng,
+        origin_lat: isAirTransitType(transitType) ? (flightOriginLat ?? pos.lat) : (tripForm.originLat ?? pos.lat),
+        origin_lng: isAirTransitType(transitType) ? (flightOriginLng ?? pos.lng) : (tripForm.originLng ?? pos.lng),
+        destination_lat: isAirTransitType(transitType) ? flightDestLat : tripForm.destinationLat,
+        destination_lng: isAirTransitType(transitType) ? flightDestLng : tripForm.destinationLng,
         vehicle_photo_url: vehiclePhotoUrl,
         boarding_pass_url: boardingPassUrl,
       };
@@ -1177,13 +1170,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                         isActive ? (isOverdue ? 'bg-destructive' : 'bg-primary') : 'bg-muted',
                         'text-white'
                       )}>
-                        {trip.transit_type === 'ROAD' ? (
-                          <Car className="w-5 h-5" />
-                        ) : trip.transit_type === 'HELICOPTER' ? (
-                          <HelicopterIcon className="w-5 h-5" />
-                        ) : (
-                          <Plane className="w-5 h-5" />
-                        )}
+                        <TransitTypeIcon type={trip.transit_type} className="w-5 h-5" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
@@ -1224,7 +1211,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                           {trip.plates && (
                             <>
                               <span>•</span>
-                              <span>🚗 {trip.plates}</span>
+                              <span>{getTransitTypeEmoji(trip.transit_type)} {trip.plates}</span>
                             </>
                           )}
                           {trip.companions && (
@@ -1234,6 +1221,11 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                             </>
                           )}
                         </div>
+                        {trip.transit_type === 'BUS' && trip.airline && (
+                          <div className="text-xs text-muted-foreground mt-1">
+                            🚌 Empresa: {trip.airline}
+                          </div>
+                        )}
                         {trip.flight_number && trip.transit_type === 'HELICOPTER' && (
                           <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
                             <span>🚁 {trip.airline} · Matrícula: {trip.flight_number}</span>
@@ -1674,13 +1666,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                                 isOverdue ? 'bg-warning' : 'bg-primary/80',
                                 'text-white text-sm'
                               )}>
-                                {trip.transit_type === 'ROAD' ? (
-                                  <Car className="w-4 h-4" />
-                                ) : trip.transit_type === 'HELICOPTER' ? (
-                                  <HelicopterIcon className="w-4 h-4" />
-                                ) : (
-                                  <Plane className="w-4 h-4" />
-                                )}
+                                <TransitTypeIcon type={trip.transit_type} className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
@@ -1712,15 +1698,15 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                                     })}
                                   </span>
                                   {trip.plates && (
-                                    <span>🚗 {trip.plates}</span>
+                                    <span>{getTransitTypeEmoji(trip.transit_type)} {trip.plates}</span>
                                   )}
                                   {trip.companions && (
                                     <span>👥 {trip.companions}</span>
                                   )}
                                 </div>
-                                {(trip.transit_type === 'FLIGHT' || trip.transit_type === 'HELICOPTER') && trip.airline && (
+                                {(trip.transit_type === 'FLIGHT' || trip.transit_type === 'HELICOPTER' || trip.transit_type === 'BUS') && trip.airline && (
                                   <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                                    <span>{trip.transit_type === 'HELICOPTER' ? '🚁' : '✈️'} {trip.airline} {trip.flight_number || ''}</span>
+                                    <span>{getTransitTypeEmoji(trip.transit_type)} {trip.transit_type === 'BUS' ? 'Empresa: ' : ''}{trip.airline} {trip.flight_number || ''}</span>
                                     {trip.flight_number && (
                                       <a
                                         href={getFlightTrackerUrl(trip.flight_number!)}
@@ -1957,13 +1943,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                         )}
                         
                         <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground flex-wrap">
-                          {trip.transit_type === 'ROAD' ? (
-                            <Car className="w-3 h-3" />
-                          ) : trip.transit_type === 'HELICOPTER' ? (
-                            <HelicopterIcon className="w-3 h-3" />
-                          ) : (
-                            <Plane className="w-3 h-3" />
-                          )}
+                          <TransitTypeIcon type={trip.transit_type} className="w-3 h-3" />
                           <span>
                             {isActive ? 'Iniciado' : isCompleted ? 'Llegó' : 'Creado'}: {tripDate.toLocaleString('es-MX', { 
                               day: 'numeric', 
@@ -1975,13 +1955,16 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                           {trip.plates && (
                             <>
                               <span>•</span>
-                              <span>🚗 {trip.plates}</span>
+                              <span>{getTransitTypeEmoji(trip.transit_type)} {trip.plates}</span>
                             </>
+                          )}
+                          {trip.transit_type === 'BUS' && trip.airline && (
+                            <span>🚌 {trip.airline}</span>
                           )}
                           {trip.flight_number && (
                             <>
                               <span>•</span>
-                              <span>✈️ {trip.flight_number}</span>
+                              <span>{getTransitTypeEmoji(trip.transit_type)} {trip.flight_number}</span>
                               <a
                                 href={getFlightTrackerUrl(trip.flight_number!)}
                                 target="_blank"
@@ -2192,38 +2175,40 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
           <div className="flex-1 overflow-y-auto px-6 pb-2 [-webkit-overflow-scrolling:touch]">
             <div className="space-y-4 py-2">
               {/* Transit Type Selector */}
-              <div className="grid grid-cols-3 gap-2">
-                <Button
-                  variant={transitType === 'ROAD' ? 'default' : 'outline'}
-                  onClick={() => setTransitType('ROAD')}
-                  className="h-16"
-                >
-                  <Car className="w-6 h-6 mr-2" />
-                  Carretera
-                </Button>
-                <Button
-                  variant={transitType === 'FLIGHT' ? 'default' : 'outline'}
-                  onClick={() => setTransitType('FLIGHT')}
-                  className="h-16"
-                >
-                  <Plane className="w-6 h-6 mr-2" />
-                  Vuelo
-                </Button>
-                <Button
-                  variant={transitType === 'HELICOPTER' ? 'default' : 'outline'}
-                  onClick={() => setTransitType('HELICOPTER')}
-                  className="h-16"
-                >
-                  <HelicopterIcon className="w-6 h-6 mr-2" />
-                  Helicóptero
-                </Button>
+              <div className="grid grid-cols-3 gap-2" aria-label="Medio de transporte">
+                {TRANSIT_TYPE_OPTIONS.map((option) => (
+                  <Button
+                    key={option.value}
+                    type="button"
+                    variant={transitType === option.value ? 'default' : 'outline'}
+                    onClick={() => setTransitType(option.value)}
+                    className="h-20 min-w-0 flex-col gap-1 px-1 text-xs"
+                    aria-pressed={transitType === option.value}
+                  >
+                    <TransitTypeIcon type={option.value} className="w-6 h-6 shrink-0" />
+                    <span className="leading-tight">{option.label}</span>
+                  </Button>
+                ))}
               </div>
 
-              {transitType === 'ROAD' ? (
+              {isGroundTransitType(transitType) ? (
                 <>
+                  {transitType === 'BUS' && (
+                    <div>
+                      <Label htmlFor="bus-company">Empresa de autobuses</Label>
+                      <Input
+                        id="bus-company"
+                        value={tripForm.airline}
+                        onChange={(e) => setTripForm({ ...tripForm, airline: e.target.value })}
+                        placeholder="ADO, ETN, OCC..."
+                        autoComplete="organization"
+                      />
+                    </div>
+                  )}
                   <div>
-                    <Label>Placas del vehículo</Label>
+                    <Label htmlFor="trip-plates">{transitType === 'BUS' ? 'Placas del autobús' : 'Placas del vehículo'}</Label>
                     <Input
+                      id="trip-plates"
                       value={tripForm.plates}
                       onChange={(e) => setTripForm({ ...tripForm, plates: e.target.value.toUpperCase() })}
                       placeholder="ABC-123"
@@ -2350,16 +2335,18 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                   <p className="text-[10px] text-muted-foreground bg-muted/30 p-2 rounded">
                     💡 Selecciona ubicaciones en el mapa para que tu ruta sea visible para la comunidad.
                   </p>
-                  <div>
-                    <Label>Tipo de vehículo</Label>
-                    <Input
-                      value={tripForm.vehicleType}
-                      onChange={(e) => setTripForm({ ...tripForm, vehicleType: e.target.value })}
-                      placeholder="Sedan, SUV, Pickup..."
-                      autoComplete="off"
-                      autoCorrect="off"
-                    />
-                  </div>
+                  {transitType !== 'BUS' && (
+                    <div>
+                      <Label>{transitType === 'BICYCLE' ? 'Tipo de bicicleta' : transitType === 'MOTORCYCLE' ? 'Tipo de moto' : 'Tipo de vehículo'}</Label>
+                      <Input
+                        value={tripForm.vehicleType}
+                        onChange={(e) => setTripForm({ ...tripForm, vehicleType: e.target.value })}
+                        placeholder={transitType === 'BICYCLE' ? 'Urbana, montaña, eléctrica...' : transitType === 'MOTORCYCLE' ? 'Italika, Honda, Yamaha...' : 'Sedan, SUV, Pickup...'}
+                        autoComplete="off"
+                        autoCorrect="off"
+                      />
+                    </div>
+                  )}
                   
                   {/* Optional vehicle photo */}
                   <div className="p-3 rounded-lg bg-muted/30 space-y-2">

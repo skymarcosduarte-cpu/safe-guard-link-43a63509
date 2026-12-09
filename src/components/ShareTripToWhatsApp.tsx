@@ -3,10 +3,12 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { MessageCircle, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { TransitType } from '@/types';
+import { getTransitTypeEmoji, getTransitTypeLabel, isGroundTransitType } from '@/lib/transit';
 
 interface TripDetails {
   id: string;
-  transitType: 'ROAD' | 'FLIGHT' | 'HELICOPTER';
+  transitType: TransitType;
   origin: string;
   destination: string;
   eta: string;
@@ -74,13 +76,14 @@ export const ShareTripToWhatsApp: React.FC<ShareTripToWhatsAppProps> = ({
 
     let message = '';
 
-    if (trip.transitType === 'ROAD') {
-      // Road trip message
+    if (isGroundTransitType(trip.transitType)) {
+      const transitEmoji = getTransitTypeEmoji(trip.transitType);
+      const transitLabel = getTransitTypeLabel(trip.transitType);
       const vehicleLabel = trip.vehicleType 
-        ? VEHICLE_TYPE_LABELS[trip.vehicleType.toLowerCase()] || `🚗 ${trip.vehicleType}`
-        : '🚗 Vehículo';
+        ? VEHICLE_TYPE_LABELS[trip.vehicleType.toLowerCase()] || `${transitEmoji} ${trip.vehicleType}`
+        : `${transitEmoji} ${transitLabel}`;
 
-      message = `🚗 *VIAJE EN CARRETERA* 🚗\n`;
+      message = `${transitEmoji} *VIAJE EN ${transitLabel.toUpperCase()}* ${transitEmoji}\n`;
       message += `━━━━━━━━━━━━━━━━━━\n\n`;
       
       if (trip.nickname) {
@@ -91,7 +94,11 @@ export const ShareTripToWhatsApp: React.FC<ShareTripToWhatsAppProps> = ({
       message += `🎯 *Destino:* ${trip.destination}\n`;
       message += `⏰ *Hora estimada de llegada:* ${etaFormatted}\n\n`;
       
-      message += `🚙 *Vehículo:* ${vehicleLabel}\n`;
+      message += `${getTransitTypeEmoji(trip.transitType)} *Vehículo:* ${vehicleLabel}\n`;
+
+      if (trip.transitType === 'BUS' && trip.airline) {
+        message += `🏢 *Empresa:* ${trip.airline}\n`;
+      }
       
       if (trip.plates) {
         message += `🔢 *Placas:* ${trip.plates.toUpperCase()}\n`;

@@ -13,7 +13,7 @@ export type PanicType =
 
 export type StatusType = 'OK' | 'NEED_HELP' | 'UNKNOWN';
 
-export type TransitType = 'ROAD' | 'FLIGHT' | 'HELICOPTER';
+export type TransitType = 'ROAD' | 'FLIGHT' | 'HELICOPTER' | 'BICYCLE' | 'MOTORCYCLE' | 'BUS';
 
 export type TransitStatus = 'ACTIVE' | 'ARRIVED' | 'CANCELLED' | 'OVERDUE';
 

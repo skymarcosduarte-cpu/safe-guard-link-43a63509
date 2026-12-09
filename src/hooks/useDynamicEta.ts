@@ -5,6 +5,7 @@ import { useCallback, useRef, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateDistance } from '@/hooks/useLocation';
 import type { GeoPosition } from '@/types';
+import { isGroundTransitType } from '@/lib/transit';
 
 interface UseDynamicEtaOptions {
   tripId: string | null;
@@ -42,7 +43,7 @@ export function useDynamicEta({
 
   // Only ground trips may auto-update the stored ETA. For flights/helicopters the
   // ground-speed model produces absurd values (e.g. 1300 km at 60 km/h = +21 h).
-  const canAutoUpdateDb = !transitType || transitType === 'ROAD';
+  const canAutoUpdateDb = !transitType || isGroundTransitType(transitType);
 
   // Calculate average speed from recent measurements
   const getAverageSpeed = useCallback((currentSpeed: number | null): number => {

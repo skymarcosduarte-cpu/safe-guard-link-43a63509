@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Car, Plane, Clock, MapPin, Navigation, Loader2, AlertCircle, Route, ArrowLeft } from 'lucide-react';
+import { Plane, Clock, MapPin, Navigation, Loader2, AlertCircle, Route, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +12,8 @@ import { formatDistanceToNow, differenceInMinutes, isPast } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import MatsLogo from '@/components/MatsLogo';
+import { TransitTypeIcon } from '@/components/TransitTypeIcon';
+import { getTransitTypeEmoji, isGroundTransitType } from '@/lib/transit';
 
 interface SharedTrip {
   id: string;
@@ -208,7 +210,7 @@ export default function SharedTripPage() {
         {/* Trip Title */}
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-2xl">
-            {trip.transit_type === 'FLIGHT' ? '✈️' : trip.transit_type === 'HELICOPTER' ? '🚁' : '🚗'}
+            {getTransitTypeEmoji(trip.transit_type)}
           </div>
           <div>
             <h2 className="text-lg font-semibold">Viaje en curso</h2>
@@ -330,10 +332,19 @@ export default function SharedTripPage() {
               </div>
             )}
 
-            {/* Vehicle info */}
-            {trip.transit_type === 'ROAD' && trip.plates && (
+            {/* Bus company */}
+            {trip.transit_type === 'BUS' && trip.airline && (
               <div className="flex items-center gap-2 text-sm pt-2 border-t">
-                <Car className="w-4 h-4 text-amber-500" />
+                <span className="text-lg">🚌</span>
+                <span className="text-muted-foreground">Empresa:</span>
+                <span className="font-medium">{trip.airline}</span>
+              </div>
+            )}
+
+            {/* Vehicle info */}
+            {isGroundTransitType(trip.transit_type) && trip.plates && (
+              <div className="flex items-center gap-2 text-sm pt-2 border-t">
+                <TransitTypeIcon type={trip.transit_type} className="w-4 h-4 text-amber-500" />
                 <span className="text-muted-foreground">Placas:</span>
                 <span className="font-medium">{trip.plates}</span>
               </div>
