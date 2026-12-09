@@ -1,3 +1,7 @@
+# Tránsito Seguro: botón Nuevo Viaje
+- [x] Cambiar «Nuevo» por «Nuevo Viaje», con letra más grande, relleno amplio y resplandor que late cada 1.8 s; en teléfono va en su propia fila bajo el título.
+- [x] Verificado con cuenta temporal en iPhone (390×844), teléfono pequeño (320×568) y escritorio: el botón se ve completo, sin tapar el título, y al pulsarlo abre «Registrar Viaje» con los seis medios; cincuenta y nueve pruebas pasan; dato de prueba eliminado.
+
 # AlertaQR en RecurSOS
 - [x] Añadir al final de RecurSOS la tarjeta «Imprime tu Código QR de AlertaQR gratis» con ícono de código QR y apertura de https://alertaqr.com en pestaña nueva.
 - [x] Verificado con cuenta temporal en escritorio: la tarjeta aparece hasta abajo y al pulsarla abre https://alertaqr.com/ mientras la app sigue abierta; dato de prueba eliminado.

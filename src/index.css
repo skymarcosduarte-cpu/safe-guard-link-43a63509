@@ -734,6 +734,28 @@ html, body {
   animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* "Nuevo Viaje" button: gentle breathing glow so it is easy to find.
+   Only box-shadow animates, so the button never moves and stays easy to press. */
+@keyframes new-trip-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.6), 0 2px 10px hsl(var(--primary) / 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 10px hsl(var(--primary) / 0), 0 5px 20px hsl(var(--primary) / 0.5);
+  }
+}
+
+.animate-new-trip {
+  animation: new-trip-glow 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-new-trip {
+    animation: none;
+  }
+}
+
 /* ===== ZELLO LIVE TRANSMISSION ANIMATIONS ===== */
 @keyframes zello-glow-pulse {
   0%, 100% {

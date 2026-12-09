@@ -1000,9 +1000,9 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
       </div>
 
       {/* Header */}
-      <div className="sticky top-12 z-10 bg-background/95 backdrop-blur-sm border-b border-border p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+      <div className="sticky top-12 z-10 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2">
             {onGoHome && (
               <BackToHomeButton onClick={onGoHome} />
             )}
@@ -1012,6 +1012,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
             <Button
               variant="outline"
               size="sm"
+              className="flex-1 sm:flex-none"
               onClick={() => setShowReportDialog(true)}
             >
               <AlertTriangle className="w-4 h-4 mr-1" />
@@ -1020,9 +1021,10 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
             <Button
               size="sm"
               onClick={() => setShowTripDialog(true)}
+              className="animate-new-trip h-10 flex-1 px-4 text-base font-bold sm:flex-none"
             >
               <Plus className="w-4 h-4 mr-1" />
-              Nuevo
+              Nuevo Viaje
             </Button>
           </div>
         </div>
