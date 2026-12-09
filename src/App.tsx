@@ -657,7 +657,7 @@ function AuthenticatedApp({ activeTab, setActiveTab, userRole, handleLogout }: {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh bg-background flex flex-col overflow-x-hidden">
+    <div className="h-screen h-dvh bg-background flex flex-col overflow-hidden">
       <AppHeader
         onPanicClick={() => setPanicOpen(true)}
         unreadMessageCount={unreadMessageCount}
@@ -691,7 +691,7 @@ function AuthenticatedApp({ activeTab, setActiveTab, userRole, handleLogout }: {
       />
       <UpdatePrompt />
       <UpdateIndicator />
-      <main className="main-content flex-1 overflow-y-auto overflow-x-hidden">
+      <main className="main-content flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         <Suspense
           key={activeTab}
           fallback={<ScreenFallback variant={(activeTab as SkeletonVariant) ?? 'page'} />}

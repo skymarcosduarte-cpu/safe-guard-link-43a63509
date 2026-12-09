@@ -80,11 +80,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
         href="https://auxilioenlinea.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-6 items-center justify-center gap-1 text-xs text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-5 items-center justify-center gap-1 text-[11px] text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Powered by: <span className="text-primary underline underline-offset-2">auxilioenlinea.com</span>
       </a>
-      <div className="relative flex items-center justify-around h-14 px-1">
+      <div className="relative flex items-center justify-around h-12 px-1">
         {visibleItems.map((item) => {
           const isActive = activeTab === item.id;
           const showUpdateBadge = item.id === 'settings' && updateAvailable;
