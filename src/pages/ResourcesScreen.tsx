@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Phone, Radio, Cctv, HeartPulse } from 'lucide-react';
+import { BookOpen, Phone, Radio, Cctv, HeartPulse, QrCode } from 'lucide-react';
 import { SectionLanding, SectionLandingItem } from '@/components/SectionLanding';
 import { BackToHomeButton } from '@/components/BackToHomeButton';
 import EmergencyGuidesScreen from '@/components/EmergencyGuidesScreen';
@@ -69,6 +69,15 @@ export default function ResourcesScreen({ onGoHome, initialSubView }: ResourcesS
       iconBg: 'bg-[hsl(28,100%,45%)]',
       borderColor: 'border-[hsl(28,100%,45%)]/40',
       onClick: () => window.open('https://on.zello.com/7lk8s2', '_blank', 'noopener,noreferrer'),
+    },
+    {
+      id: 'alertaqr',
+      label: 'Imprime tu Código QR de AlertaQR gratis',
+      description: 'Abre alertaqr.com en una pestaña nueva',
+      icon: <QrCode className="w-8 h-8 text-white" strokeWidth={2.5} />,
+      iconBg: 'bg-[hsl(195,100%,35%)]',
+      borderColor: 'border-[hsl(195,100%,35%)]/40',
+      onClick: () => window.open('https://alertaqr.com', '_blank', 'noopener,noreferrer'),
     },
   ];
 

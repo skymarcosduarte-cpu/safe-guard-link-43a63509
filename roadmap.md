@@ -1,3 +1,7 @@
+# AlertaQR en RecurSOS
+- [x] Añadir al final de RecurSOS la tarjeta «Imprime tu Código QR de AlertaQR gratis» con ícono de código QR y apertura de https://alertaqr.com en pestaña nueva.
+- [x] Verificado con cuenta temporal en escritorio: la tarjeta aparece hasta abajo y al pulsarla abre https://alertaqr.com/ mientras la app sigue abierta; dato de prueba eliminado.
+
 # Tránsito Seguro: autobús y medios de transporte
 - [x] Registrar Auto, Avión, Helicóptero, Bicicleta, Moto y Autobús con un ícono propio para cada opción.
 - [x] Guardar empresa y placas del autobús; mostrar los datos en tarjetas, mapa, enlace y mensajes compartidos.
