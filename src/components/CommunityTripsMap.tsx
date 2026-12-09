@@ -20,6 +20,9 @@ interface CommunityTripsMapProps {
   userLocation?: GeoPosition | null;
 }
 
+const escapeHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
 // Create custom marker for each traveler
 function createTravelerMarker(trip: ActiveTrip): L.DivIcon {
   const nickname = trip.nickname || 'Viajero';
@@ -401,6 +404,7 @@ export const CommunityTripsMap: React.FC<CommunityTripsMapProps> = ({
           <div style="font-weight: bold; font-size: 14px; margin-bottom: 8px;">
             ${getTransitTypeEmoji(trip.transit_type)} ${trip.nickname || 'Viajero'}
           </div>
+          ${trip.transit_type === 'BUS' && trip.airline ? `<div style="font-size: 12px; color: #666; margin-bottom: 4px;"><strong>Empresa:</strong> ${escapeHtml(trip.airline)}</div>` : ''}
           <div style="font-size: 12px; color: #666; margin-bottom: 4px;">
             <strong>Origen:</strong> ${trip.origin}
           </div>
@@ -680,6 +684,11 @@ export const CommunityTripsMap: React.FC<CommunityTripsMapProps> = ({
                       <div className="text-xs text-muted-foreground truncate">
                         → {trip.destination}
                       </div>
+                      {trip.transit_type === 'BUS' && trip.airline && (
+                        <div className="text-xs text-muted-foreground truncate">
+                          Empresa: {trip.airline}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
