@@ -11,3 +11,5 @@
 - During session initialization, render Home instead of a logo splash; mount protected screens and global emergency actions only after authentication and profile checks finish.
 - Free Wi-Fi map locations use a national normalized multi-source official snapshot refreshed by standalone scripts with independent deadlines and per-source fallback; retain each point's provenance, consultation and publication dates, exclude faults and invalid coordinates, deduplicate colocated access points, derive partial coverage from valid records, and render only viewport markers without live external data queries. Map labels display only the category, never source details or point popups.
 - Official Wi-Fi document extracts are imported explicitly into the snapshot with undated/unverified status; reject contradictory place/borough records and preserve this source during routine refreshes to avoid silently losing coverage.
+
+- `public/sw.js` is a kill-switch worker: the app registers no app-shell service worker, and old home-screen installs must evict their stale worker and caches.
