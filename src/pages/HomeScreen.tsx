@@ -30,7 +30,7 @@ import type { TabId } from '@/components/BottomNavigation';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { EmergencyNewsTicker } from '@/components/EmergencyNewsTicker';
-import auxilioLogo from '@/assets/auxilioenlinea-logo.png.asset.json';
+import matsChristmasLogo from '@/assets/mats-christmas-logo.png.asset.json';
 
 interface HomeScreenProps {
   onNavigate: (tab: TabId) => void;
@@ -509,9 +509,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           ))}
         </nav>
         <div className="flex justify-center py-2 sm:py-4">
-          <Button asChild variant="link" className="h-auto w-auto max-w-[190px] p-0 rounded-lg focus-visible:ring-ring sm:max-w-[280px]">
+          <Button asChild variant="link" className="h-auto w-auto max-w-[120px] p-0 rounded-lg focus-visible:ring-ring sm:max-w-[168px]">
             <a href="https://auxilioenlinea.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar auxilioenlinea.com">
-              <img src={auxilioLogo.url} alt="auxilioenlinea.com — recursos para emergencias" width={1648} height={462} className="block h-auto w-full max-w-[190px] object-contain sm:max-w-[280px]" />
+              <img src={matsChristmasLogo.url} alt="M.A.T.S. con gorro navideño" width={1254} height={1254} className="block h-auto w-full max-w-[120px] object-contain sm:max-w-[168px]" />
             </a>
           </Button>
         </div>
