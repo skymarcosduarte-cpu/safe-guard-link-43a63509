@@ -75,13 +75,11 @@
     --section-alerts: 25 100% 50%;
     --section-transit: 142 80% 40%;
     --section-resources: 0 90% 50%;
-    --section-community: 320 90% 50%;
     --section-settings: 220 15% 45%;
     --home-map: 142 70% 32%;
     --home-alerts: 25 90% 40%;
     --home-transit: 45 100% 50%;
     --home-resources: 0 85% 45%;
-    --home-community: 210 80% 30%;
     --home-settings: 0 0% 25%;
     --home-mesh: 270 65% 45%;
 
@@ -127,7 +125,6 @@
     --home-map: 142 70% 60%;
     --home-alerts: 25 90% 65%;
     --home-resources: 0 85% 65%;
-    --home-community: 210 80% 70%;
     --home-settings: 0 0% 80%;
     --home-mesh: 270 65% 75%;
   }
@@ -494,12 +491,6 @@
   .section-icon-map {
     @apply bg-[hsl(210,100%,50%)] text-white;
   }
-  .section-card-alerts {
-    @apply border-[hsl(25,100%,50%)] hover:bg-[hsl(25,100%,97%)];
-  }
-  .section-icon-alerts {
-    @apply bg-[hsl(25,100%,50%)] text-white;
-  }
   .section-card-transit {
     @apply border-[hsl(142,80%,35%)] hover:bg-[hsl(142,80%,97%)];
   }
@@ -511,12 +502,6 @@
   }
   .section-icon-resources {
     @apply bg-[hsl(0,90%,50%)] text-white;
-  }
-  .section-card-community {
-    @apply border-[hsl(320,90%,50%)] hover:bg-[hsl(320,90%,97%)];
-  }
-  .section-icon-community {
-    @apply bg-[hsl(320,90%,50%)] text-white;
   }
   .section-card-settings {
     @apply border-[hsl(220,15%,45%)] hover:bg-[hsl(220,15%,97%)];
@@ -533,13 +518,6 @@
   .home-section-icon-map {
     @apply bg-white text-[hsl(142,70%,40%)];
   }
-  /* Sismos: Naranja */
-  .home-section-alerts {
-    @apply bg-[hsl(25,100%,50%)] border-[hsl(25,100%,40%)] hover:bg-[hsl(25,100%,45%)];
-  }
-  .home-section-icon-alerts {
-    @apply bg-white text-[hsl(25,100%,50%)];
-  }
   /* Tránsito Seguro: Amarillo con texto e ícono negro */
   .home-section-transit {
     @apply bg-[hsl(45,100%,50%)] border-[hsl(45,100%,40%)] hover:bg-[hsl(45,100%,45%)] text-[hsl(0,0%,10%)];
@@ -553,13 +531,6 @@
   }
   .home-section-icon-resources {
     @apply bg-white text-[hsl(0,85%,50%)];
-  }
-  /* Comunidad: Azul Naval */
-  .home-section-community {
-    @apply bg-[hsl(210,80%,30%)] border-[hsl(210,80%,20%)] hover:bg-[hsl(210,80%,25%)];
-  }
-  .home-section-icon-community {
-    @apply bg-white text-[hsl(210,80%,30%)];
   }
   /* Ajustes: Negro */
   .home-section-settings {
@@ -613,12 +584,6 @@
   }
   .subsection-icon-jobs {
     @apply bg-[hsl(220,80%,50%)] text-white;
-  }
-  .subsection-card-sismos {
-    @apply border-[hsl(25,100%,50%)] hover:bg-[hsl(25,100%,97%)];
-  }
-  .subsection-icon-sismos {
-    @apply bg-[hsl(25,100%,50%)] text-white;
   }
   .subsection-card-otros {
     @apply border-destructive hover:bg-destructive/5;

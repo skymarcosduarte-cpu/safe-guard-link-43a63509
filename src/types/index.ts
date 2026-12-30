@@ -33,12 +33,6 @@ export type ReportCategory =
 
 export type ReportSeverity = 1 | 2 | 3 | 4;
 
-export type QuakeIntensity = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-
-export type QuakeDamage = 'OK' | 'DAMAGE' | 'UNSURE';
-
-export type HelpKind = 'SISMO_AYUDA_14' | 'GENERAL';
-
 export type MeshMessageType = 
   | 'PANIC' 
   | 'STATUS_OK' 
@@ -132,30 +126,6 @@ export interface RoadReport {
   verified_by: string[];
 }
 
-export interface QuakeCheckin {
-  id: string;
-  user_id: string;
-  usgs_event_id: string;
-  intensity: QuakeIntensity;
-  damage_report: QuakeDamage;
-  lat: number;
-  lng: number;
-  created_at: string;
-}
-
-export interface HelpRequest {
-  id: string;
-  user_id: string;
-  kind: HelpKind;
-  quake_event_id: string | null;
-  lat: number;
-  lng: number;
-  message: string | null;
-  resolved: boolean;
-  created_at: string;
-  resolved_at: string | null;
-}
-
 export interface ReportMedia {
   id: string;
   report_type: 'help_request' | 'road_report';
@@ -190,26 +160,6 @@ export interface AppRelease {
   min_supported: string;
   release_notes: string | null;
   released_at: string;
-}
-
-// USGS Earthquake data
-export interface USGSEarthquake {
-  id: string;
-  source?: 'USGS' | 'SSN' | 'EMSC';
-  properties: {
-    mag: number;
-    place: string;
-    time: number;
-    updated: number;
-    url: string;
-    title: string;
-    alert: string | null;
-    tsunami: number;
-    depth?: number; // SSN includes depth here
-  };
-  geometry: {
-    coordinates: [number, number, number]; // lng, lat, depth
-  };
 }
 
 // Map marker types

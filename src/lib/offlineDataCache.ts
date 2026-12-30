@@ -1,13 +1,12 @@
 // Offline Data Cache for COMUNIDAD EX SOS
-// Uses IndexedDB to cache earthquake data, user reports, and trips for offline access
+// Uses IndexedDB to cache user reports, and trips for offline access
 
 import { get, set, createStore } from 'idb-keyval';
-import type { USGSEarthquake, RoadReport } from '@/types';
+import type { RoadReport } from '@/types';
 
 const CACHE_STORE = createStore('exsos-cache', 'data');
 
 // Cache keys
-const EARTHQUAKE_CACHE_KEY = 'earthquakes';
 const ROAD_REPORTS_CACHE_KEY = 'road_reports';
 const MY_TRIPS_CACHE_KEY = 'my_trips';
 const COMMUNITY_TRIPS_CACHE_KEY = 'community_trips';
@@ -15,8 +14,7 @@ const USER_LOCATIONS_CACHE_KEY = 'user_locations';
 const AUTH_SESSION_CACHE_KEY = 'auth_session';
 const LAST_SYNC_KEY = 'last_sync';
 
-// Cache expiry (10 minutes for earthquakes for more frequent updates, 1 hour for reports)
-const EARTHQUAKE_CACHE_EXPIRY_MS = 10 * 60 * 1000;
+// Cache expiry (1 hour for reports)
 const REPORTS_CACHE_EXPIRY_MS = 60 * 60 * 1000;
 const TRIPS_CACHE_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes for trips
 const USER_LOCATIONS_CACHE_EXPIRY_MS = 2 * 60 * 1000; // 2 minutes for locations
@@ -25,49 +23,6 @@ const AUTH_SESSION_CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours for auth
 interface CacheEntry<T> {
   data: T;
   cachedAt: number;
-}
-
-/**
- * Cache earthquake data
- */
-export async function cacheEarthquakes(earthquakes: USGSEarthquake[]): Promise<void> {
-  const entry: CacheEntry<USGSEarthquake[]> = {
-    data: earthquakes,
-    cachedAt: Date.now(),
-  };
-  await set(EARTHQUAKE_CACHE_KEY, entry, CACHE_STORE);
-}
-
-/**
- * Get cached earthquakes
- */
-export async function getCachedEarthquakes(): Promise<{
-  data: USGSEarthquake[];
-  isCached: boolean;
-  cachedAt: number | null;
-}> {
-  const entry = await get<CacheEntry<USGSEarthquake[]>>(EARTHQUAKE_CACHE_KEY, CACHE_STORE);
-  
-  if (!entry) {
-    return { data: [], isCached: false, cachedAt: null };
-  }
-
-  return {
-    data: entry.data,
-    isCached: true,
-    cachedAt: entry.cachedAt,
-  };
-}
-
-/**
- * Check if earthquake cache is fresh
- */
-export async function isEarthquakeCacheFresh(): Promise<boolean> {
-  const entry = await get<CacheEntry<USGSEarthquake[]>>(EARTHQUAKE_CACHE_KEY, CACHE_STORE);
-  
-  if (!entry) return false;
-  
-  return Date.now() - entry.cachedAt < EARTHQUAKE_CACHE_EXPIRY_MS;
 }
 
 /**
@@ -314,14 +269,12 @@ export async function getLastSync(): Promise<number | null> {
  * Get cache status for display
  */
 export async function getCacheStatus(): Promise<{
-  hasEarthquakes: boolean;
   hasReports: boolean;
   hasMyTrips: boolean;
   hasCommunityTrips: boolean;
   hasUserLocations: boolean;
   lastSync: number | null;
 }> {
-  const earthquakeEntry = await get<CacheEntry<USGSEarthquake[]>>(EARTHQUAKE_CACHE_KEY, CACHE_STORE);
   const reportsEntry = await get<CacheEntry<RoadReport[]>>(ROAD_REPORTS_CACHE_KEY, CACHE_STORE);
   const myTripsEntry = await get<CacheEntry<unknown[]>>(MY_TRIPS_CACHE_KEY, CACHE_STORE);
   const communityTripsEntry = await get<CacheEntry<unknown[]>>(COMMUNITY_TRIPS_CACHE_KEY, CACHE_STORE);
@@ -329,7 +282,6 @@ export async function getCacheStatus(): Promise<{
   const lastSync = await get<number>(LAST_SYNC_KEY, CACHE_STORE);
 
   return {
-    hasEarthquakes: !!earthquakeEntry?.data?.length,
     hasReports: !!reportsEntry?.data?.length,
     hasMyTrips: !!myTripsEntry?.data?.length,
     hasCommunityTrips: !!communityTripsEntry?.data?.length,
