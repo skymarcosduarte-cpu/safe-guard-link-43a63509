@@ -1,4 +1,4 @@
-# M.A.T.S.: sólo Tránsito Seguro, en la instancia más chica
+# M.A.T.S.: Tránsito Seguro y botón de pánico, en la instancia más chica
 
 ## Respuesta corta
 
@@ -50,29 +50,28 @@ Tu plan Pro incluye 20 créditos mensuales para Cloud, compartidos entre todos t
 
 | Módulo | Consumo |
 |---|---|
-| **Tránsito Seguro**: viajes, seis transportes, mapa de viajeros, historial, enlace para familiares, llegada automática, avisos de atraso, reportes viales y avisos CDMX | Bajo; es lo único que usa la base de forma regular |
+| **Tránsito Seguro**: viajes, seis transportes, mapa de viajeros, historial, enlace para familiares, llegada automática, avisos de atraso, reportes viales y avisos CDMX | Bajo |
+| **Botón de pánico (SOS)**: envío con ubicación, mensaje o voz; aviso en pantalla y sonido a quienes tengan la app abierta; correo a la guardia; WhatsApp a contactos; «voy en camino» y cierre de la alerta | Mínimo; sólo al usarse y mientras la app está abierta |
 | Acceso, perfil, contactos de emergencia y Ajustes básicos | Mínimo |
-| Ritmo de compresiones (RCP) | Sin consultas a la base |
-| Directorio de Protección Civil y Cruz Roja | Sin consultas a la base |
-| Guías de emergencia | Sin consultas a la base |
-| Mapa de Internet gratuito (1,509 puntos ya guardados) | Sin consultas a la base |
+| RecurSOS: ritmo de compresiones, directorio de Protección Civil y Cruz Roja, y guías | Sin consultas a la base |
 | Enlaces a AlertaQR, Zello y auxilioenlinea.com | Ninguno |
-| Red Mesh y Detector de Señales, sólo en la app instalada | Bluetooth; se apaga la copia por internet de Red Mesh |
 
-Inicio quedará con Tránsito Seguro como botón principal y RecurSOS, Mapa de Internet, Ajustes y, en la app instalada, los dos módulos Bluetooth. Los módulos sin consultas aún gastan una cantidad mínima de tráfico al descargarse.
+Inicio quedará con Tránsito Seguro como botón principal, el botón SOS, RecurSOS y Ajustes. La barra inferior tendrá Inicio, Tránsito y Ajustes.
+
+**Alcance real del SOS hoy:** ningún teléfono tiene activadas las notificaciones con la app cerrada. El aviso llega a quienes tengan la app abierta y por correo a los 12 destinatarios registrados. Este plan conserva eso, no lo amplía.
 
 ## Qué se quita
 
 - **Sismos**: monitoreo, SkyAlert, reportes de daños y alerta sísmica masiva.
-- **Botón de pánico y solicitudes de ayuda**, con sus avisos a la comunidad y seguimiento de rescatistas.
-- **Comunidad**: noticias, AviSOS y Marketplace.
+- **Últimas Noticias**, incluida la franja de noticias en Inicio, y el resto de **Comunidad**: AviSOS y Marketplace.
+- **Mapa completo**: usuarios conectados, incendios, ciclones, nubosidad, riesgos y también **Internet gratuito**. El mapa propio de los viajes se conserva.
+- **Red Mesh y Detector de Señales por Bluetooth.**
+- **Página para descargar la app de Android** y sus funciones, porque existía para la versión con Bluetooth. Quien use mats-app.com o su ícono no pierde acceso.
 - **Chats** internos y comunitarios. Hubo 4 mensajes de 3 personas en 30 días; para contactar a un viajero quedará WhatsApp.
 - **Clave 100 y simulacros.**
-- **Mapa general** con usuarios conectados, incendios, ciclones, nubosidad y riesgos.
-- **Centro de Monitoreo**, clima y noticias en Inicio.
-- La señal de "conectado" y la ubicación continua cuando no hay un viaje activo.
-
-**Importante:** sin botón de pánico, M.A.T.S. deja de enviar alertas SOS. RecurSOS conservará los teléfonos de emergencia para llamar directo. El botón se usó por última vez en febrero de 2026. Si quieres conservarlo, dímelo antes de aprobar; su costo directo es mínimo.
+- **Solicitudes de ayuda** distintas al SOS y el mapa que seguía en vivo a los rescatistas.
+- **Centro de Monitoreo** y clima en Inicio.
+- La señal de "conectado" y la ubicación continua cuando no hay un viaje activo. El SOS seguirá tomando tu ubicación al enviarse.
 
 ## Tareas programadas
 
@@ -85,7 +84,7 @@ Inicio quedará con Tránsito Seguro como botón principal y RecurSOS, Mapa de I
 | Borrar viajes sin cerrar después de 72 horas | Cada hora | Se conserva |
 | Limpieza de registros técnicos | Una vez al día | Nueva; evita que vuelvan a crecer |
 
-En los teléfonos también se detienen las consultas a SkyAlert cada 10 segundos, las señales de conexión cada 25–30 segundos y las revisiones de sismos, clima, noticias y simulacros.
+En los teléfonos también se detienen las consultas a SkyAlert cada 10 segundos, las señales de conexión cada 25–30 segundos y las revisiones de sismos, clima, noticias, simulacros y Red Mesh.
 
 La pausa automática por inactividad no aplicará mientras existan los avisos de atraso. Por eso el cálculo supone la base encendida todo el día.
 
@@ -104,9 +103,9 @@ Los datos de módulos retirados quedan guardados, pero ya no se verán en la app
 
 1. **Bajar la carga:** detener las tres tareas, limpiar los registros técnicos, programar la limpieza diaria y corregir la consulta de notificaciones.
 2. **Cambiar el tamaño:** confirmar que no haya viajes activos y pedirte aprobación en una tarjeta. La app se interrumpe uno o dos minutos. Aquí empieza el ahorro.
-3. **Reducir la app:** quitar módulos, pantallas, botones y consultas; enviar ubicación sólo durante un viaje.
-4. **Actualizar textos:** guía, instalación, Aviso de Privacidad y Ajustes, para no prometer alertas que ya no existen.
-5. **Comprobar con una cuenta temporal:** registro, viaje, ubicación, enlace familiar, llegada y aviso de atraso, en celular y escritorio.
+3. **Reducir la app:** quitar módulos, pantallas, botones y consultas; enviar ubicación sólo durante un viaje o al pedir auxilio. Mover el cierre de una alerta SOS a su propio aviso, porque hoy depende del mapa que se elimina.
+4. **Actualizar textos:** guía, instalación, Aviso de Privacidad y Ajustes, para no prometer funciones que ya no existen.
+5. **Comprobar con una cuenta temporal:** registro, viaje, ubicación, enlace familiar, llegada y aviso de atraso, en celular y escritorio. Probar el SOS completo **sin enviar correos ni avisos reales** a la guardia o a los usuarios.
 6. **Publicar** cuando lo autorices y pedir a los usuarios que actualicen.
 7. **Vigilar:** revisar memoria, conexiones y errores al terminar el cambio y después de 24 y 72 horas, cuando me lo pidas. Confirmar el nuevo cobro.
 
@@ -115,13 +114,14 @@ Los datos de módulos retirados quedan guardados, pero ya no se verán en la app
 - `cron.unschedule` para `trigger-clave100-drills`, `trigger-drill-alerts` y `quake-alert-dispatch`.
 - `TRUNCATE` de `cron.job_run_details` y `net._http_response`; tarea diaria que conserva 7 días de `job_run_details`.
 - Índice `notifications (user_id, created_at DESC)` y filtro `user_id` en `useNotifications.ts`.
-- `App.tsx`: retirar hooks y capas globales de sismos, pánico, simulacros, mensajes, presencia y sincronización. Separar los de viajes: atraso, inactividad y llegada automática.
+- `App.tsx`: retirar hooks y capas globales de sismos, simulacros, mensajes, presencia, sincronización y mapa. Conservar los de viajes (atraso, inactividad y llegada automática) y `PanicButton`, `usePanicAlerts`, `EmergencyAlertOverlay` y `ActiveAlertBanner`.
 - `useBackgroundLocation` y `useLocation`: escribir en `user_locations` sólo con viaje activo; hoy esa escritura suma unas 265,000 llamadas acumuladas.
-- `MapScreen` se sustituye por una vista que reutiliza `CdmxWifiLayer`.
-- `MeshProvider`: no iniciar `internetBridge`; Bluetooth sin cambios. Comprobarlo requiere dos teléfonos reales.
-- Conservar `register-with-invite`, `send-welcome-email`, `get-shared-trip`, `notify-trip-update`, `check-delayed-trips`, `push-overdue-trips`, `notify-nearby-report`, `fetch-cdmx-advisories` y las de distribución del APK.
+- Eliminar `MapScreen`, `CdmxWifiLayer`, `public/data/cdmx-wifi.json` y los scripts que lo actualizan.
+- Llevar «Voy en camino» y «Marcar como resuelta» a `ActiveAlertBanner`, reutilizando `usePanicResponse`. Después de un SOS se sigue abriendo el directorio.
+- Eliminar `MeshProvider`, `src/lib/mesh`, `StatusScreen`, `SignalDetectorScreen`, `DownloadAppPage` y los complementos nativos de Bluetooth. `/descargar` y `/download` llevarán a `/install`.
+- Conservar `register-with-invite`, `send-welcome-email`, `get-shared-trip`, `notify-trip-update`, `check-delayed-trips`, `push-overdue-trips`, `notify-nearby-report`, `fetch-cdmx-advisories` y las del SOS: `notify-panic-broadcast`, `notify-alert-email`, `notify-responder-coming` y `notify-alert-resolved`.
 - Retirar las funciones exclusivas de los módulos eliminados después de comprobar que nadie más las llama. Las tablas y sus permisos no cambian.
-- Pruebas para dos reglas: sin viaje activo no se envía ubicación; con viaje activo sí.
+- Pruebas para tres reglas: sin viaje activo no se envía ubicación; con viaje activo sí; un SOS incluye su ubicación aunque no haya viaje.
 
 ## Opcional
 
