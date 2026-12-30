@@ -1802,6 +1802,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      has_active_trip: { Args: { _user_id: string }; Returns: boolean }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_avisos_moderator: { Args: { _user_id: string }; Returns: boolean }
       is_ex_sos: { Args: { _user_id: string }; Returns: boolean }

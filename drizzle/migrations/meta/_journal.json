@@ -71,6 +71,13 @@
       "when": 1798652156993,
       "tag": "0009_own_location_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798652316410,
+      "tag": "0010_locations_visible_only_during_active_trip",
+      "breakpoints": true
     }
   ]
 }
