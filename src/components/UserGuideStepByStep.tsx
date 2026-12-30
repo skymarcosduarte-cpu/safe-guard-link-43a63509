@@ -2,7 +2,7 @@
 // Texto grande, muy descriptiva, muchas páginas
 
 import React, { useState } from 'react';
-import { ChevronRight, ChevronLeft, X, Heart, AlertTriangle, Car, Video, Phone, Siren, Lock, Ambulance, HeartPulse, CheckCircle } from 'lucide-react';
+import { ChevronRight, ChevronLeft, X, Heart, AlertTriangle, Car, Phone, Siren, Lock, Ambulance, HeartPulse, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -132,20 +132,6 @@ export const GUIDE_PAGES: GuidePageData[] = [
           "Puedes agregar fotos y voz. Otros miembros pueden confirmar tu reporte.",
         ],
         tip: "Si vas manejando, pide a tu acompañante que haga el reporte.",
-      },
-    ],
-  },
-  {
-    icon: <Video className="w-14 h-14" />,
-    title: "Grabación de emergencia",
-    accentColor: 'text-destructive',
-    sections: [
-      {
-        paragraphs: [
-          "El ícono de cámara, arriba, graba clips de 15 segundos durante un máximo de 5 minutos.",
-          "Los videos quedan guardados en Ajustes, en «Mis Grabaciones de Emergencia». Al terminar puedes compartirlos con tus contactos.",
-        ],
-        warning: "Úsala sólo ante una emergencia o sospecha de peligro.",
       },
     ],
   },
