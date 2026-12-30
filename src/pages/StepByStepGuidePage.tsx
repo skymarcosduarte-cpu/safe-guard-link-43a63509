@@ -66,10 +66,10 @@ export default function StepByStepGuidePage() {
   return (
     <div className="min-h-screen bg-white print:bg-white">
       <Helmet>
-        <title>Guía paso a paso de M.A.T.S.: SOS, sismos y viajes</title>
-        <meta name="description" content="Tutorial paso a paso de COMUNIDAD SOS: configurar el botón SOS, alertas sísmicas, Tránsito Seguro, Red Mesh y mapa comunitario. Descargable en PDF." />
+        <title>Guía de M.A.T.S.: Tránsito Seguro y botón SOS</title>
+        <meta name="description" content="Aprende a registrar y compartir viajes, usar el botón SOS y consultar recursos de emergencia en M.A.T.S. Descargable en PDF." />
         <link rel="canonical" href="https://mats-app.com/guia-paso-a-paso" />
-        <meta property="og:title" content="Guía paso a paso de M.A.T.S.: SOS, sismos y viajes" />
+        <meta property="og:title" content="Guía de M.A.T.S.: Tránsito Seguro y botón SOS" />
         <meta property="og:url" content="https://mats-app.com/guia-paso-a-paso" />
         <meta property="og:description" content="Tutorial ilustrado de todas las funciones de COMUNIDAD SOS, página por página." />
       </Helmet>

@@ -147,7 +147,7 @@ export default function InstallPage() {
     <div className="fixed inset-0 bg-gradient-to-b from-background to-muted/30 overflow-y-auto">
       <Helmet>
         <title>Instalar COMUNIDAD SOS en tu teléfono | M.A.T.S.</title>
-        <meta name="description" content="Instala la app COMUNIDAD SOS (M.A.T.S.) en Android, iPhone o PC en menos de un minuto: alertas sísmicas, botón SOS y seguimiento de viajes sin tienda de apps." />
+        <meta name="description" content="Instala la app COMUNIDAD SOS (M.A.T.S.) en Android, iPhone o PC en menos de un minuto: Tránsito Seguro y botón SOS sin tienda de apps." />
         <link rel="canonical" href="https://mats-app.com/install" />
         <meta property="og:title" content="Instalar COMUNIDAD SOS en tu teléfono | M.A.T.S." />
         <meta property="og:url" content="https://mats-app.com/install" />

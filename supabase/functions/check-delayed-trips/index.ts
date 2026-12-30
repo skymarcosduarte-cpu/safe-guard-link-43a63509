@@ -205,13 +205,13 @@ serve(async (req) => {
 
     console.log(`[check-delayed-trips] Sending notifications for ${tripsToNotify.length} trips, emails for ${tripsToEmail.length}`);
 
-    // Get all online users to notify about each delayed trip
-    const { data: onlineUsers } = await supabase
-      .from('user_locations')
-      .select('user_id')
-      .eq('is_online', true);
+    // Avisar a todos los miembros: la ubicación sólo se comparte durante un viaje
+    // y ya no indica quién está conectado.
+    const { data: members } = await supabase
+      .from('profiles')
+      .select('id');
 
-    const onlineUserIds = onlineUsers?.map(u => u.user_id) || [];
+    const memberIds = members?.map(m => m.id) || [];
 
     // Create notifications
     const allNotifications: Array<{
@@ -235,8 +235,8 @@ serve(async (req) => {
         read: false
       });
 
-      // Notify other online users (community)
-      for (const userId of onlineUserIds) {
+      // Notify the other members
+      for (const userId of memberIds) {
         if (userId !== trip.user_id) {
           allNotifications.push({
             user_id: userId,

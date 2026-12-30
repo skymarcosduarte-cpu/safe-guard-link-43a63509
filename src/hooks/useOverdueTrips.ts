@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { refreshActiveTrip, useHasActiveTrip } from '@/lib/tripTracking';
 
 const OVERDUE_THRESHOLD_MS = 30 * 60 * 1000; // 30 minutes
 const CHECK_INTERVAL_MS = 60 * 1000; // Check every minute
@@ -16,6 +17,7 @@ interface OverdueTrip {
 }
 
 export function useOverdueTrips() {
+  const hasActiveTrip = useHasActiveTrip();
   const [overdueTrip, setOverdueTrip] = useState<OverdueTrip | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const notifiedTripsRef = useRef<Set<string>>(new Set());
@@ -175,6 +177,7 @@ export function useOverdueTrips() {
         .eq('id', overdueTrip.id);
 
       if (error) throw error;
+      void refreshActiveTrip(overdueTrip.user_id);
       
       // Send arrived_delayed event with delay info since trip was overdue
       await supabase.functions.invoke('notify-trip-update', {
@@ -275,6 +278,7 @@ export function useOverdueTrips() {
   };
 
   useEffect(() => {
+    if (!hasActiveTrip) return;
     checkOverdueTrips();
     intervalRef.current = setInterval(checkOverdueTrips, CHECK_INTERVAL_MS);
 
@@ -283,7 +287,7 @@ export function useOverdueTrips() {
         clearInterval(intervalRef.current);
       }
     };
-  }, [checkOverdueTrips]);
+  }, [checkOverdueTrips, hasActiveTrip]);
 
   return { 
     checkOverdueTrips,

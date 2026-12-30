@@ -87,19 +87,19 @@ serve(async (req) => {
 
     const userName = profile?.nickname || profile?.full_name || 'Un usuario';
 
-    // Get all ACTIVE/ONLINE users to notify (except the trip owner)
-    const { data: onlineUsers, error: usersError } = await supabase
-      .from('user_locations')
-      .select('user_id')
-      .eq('is_online', true)
-      .neq('user_id', tripUserId);
+    // Avisar a todos los miembros menos al viajero. La ubicación ya no indica quién
+    // está conectado: sólo se comparte durante un viaje.
+    const { data: members, error: usersError } = await supabase
+      .from('profiles')
+      .select('id')
+      .neq('id', tripUserId);
 
     if (usersError) {
-      console.error('[notify-trip-update] Error fetching online users:', usersError);
+      console.error('[notify-trip-update] Error fetching members:', usersError);
     }
 
-    const activeUserIds = onlineUsers?.map(u => u.user_id) || [];
-    console.log(`[notify-trip-update] Found ${activeUserIds.length} active users to notify`);
+    const memberIds = members?.map(m => m.id) || [];
+    console.log(`[notify-trip-update] Found ${memberIds.length} members to notify`);
 
     // Build notification message based on event type
     let title: string;
@@ -177,9 +177,9 @@ serve(async (req) => {
         notificationType = 'trip_update';
     }
 
-    // Create in-app notifications for all active users
-    if (activeUserIds.length > 0) {
-      const notifications = activeUserIds.map(userId => ({
+    // Create in-app notifications for all members
+    if (memberIds.length > 0) {
+      const notifications = memberIds.map(userId => ({
         user_id: userId,
         type: notificationType,
         title,
@@ -196,7 +196,7 @@ serve(async (req) => {
       if (insertError) {
         console.error('[notify-trip-update] Error inserting notifications:', insertError);
       } else {
-        console.log(`[notify-trip-update] Created ${notifications.length} notifications for active users`);
+        console.log(`[notify-trip-update] Created ${notifications.length} notifications for members`);
       }
     }
 
@@ -213,18 +213,18 @@ serve(async (req) => {
             : eventType === 'cancelled'
               ? '🚫 Viaje cancelado'
               : '📍 Viaje actualizado',
-      message: `${activeUserIds.length} usuario(s) activo(s) fueron notificados sobre tu viaje.`,
+      message: `${memberIds.length} miembro(s) fueron notificados sobre tu viaje.`,
       read: false
     };
 
     await supabase.from('notifications').insert(ownerNotification);
 
-    console.log(`[notify-trip-update] Completed. Notified ${activeUserIds.length} active users`);
+    console.log(`[notify-trip-update] Completed. Notified ${memberIds.length} members`);
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        usersNotified: activeUserIds.length,
+        usersNotified: memberIds.length,
         eventType,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

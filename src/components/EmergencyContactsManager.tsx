@@ -335,7 +335,7 @@ export const EmergencyContactsManager: React.FC<EmergencyContactsManagerProps> =
           )}
 
           <p className="text-sm text-muted-foreground">
-            Estos contactos serán notificados automáticamente cuando actives el botón SOS.
+            Después de enviar un SOS podrás avisarles por WhatsApp. El mensaje no sale solo: tú tocas enviar.
           </p>
           
           {contacts.length === 0 ? (

@@ -1,25 +1,15 @@
-// Generates an offline-shareable PDF with the full user guide + onboarding
+// Generates an offline-shareable PDF with the full user guide
 import { APP_VERSION } from '@/lib/versionCheck';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function downloadGuidePdf(): Promise<void> {
-  const [{ GUIDE_PAGES }, { ONBOARDING_STEPS }, html2pdfMod] = await Promise.all([
+  const [{ GUIDE_PAGES }, html2pdfMod] = await Promise.all([
     import('@/components/UserGuideStepByStep'),
-    import('@/components/OnboardingTutorial'),
     import('html2pdf.js'),
   ]);
   const html2pdf = (html2pdfMod as any).default;
-
-  const onboardingHtml = ONBOARDING_STEPS.map(
-    (s, i) => `
-      <div class="block">
-        <h3>${i + 1}. ${esc(s.title)}</h3>
-        <p>${esc(s.description)}</p>
-        ${s.tip ? `<p class="tip">Tip: ${esc(s.tip)}</p>` : ''}
-      </div>`
-  ).join('');
 
   const guideHtml = GUIDE_PAGES.map(
     (p, i) => `
@@ -59,9 +49,6 @@ export async function downloadGuidePdf(): Promise<void> {
     <div class="mats-pdf">
       <h1>M.A.T.S. — Guía Completa</h1>
       <p class="muted">Mutual Aid Tracking System · Versión ${esc(APP_VERSION)} · Generada ${new Date().toLocaleDateString('es-MX')}</p>
-      <h2>Primeros pasos (Onboarding)</h2>
-      ${onboardingHtml}
-      <h2>Guía paso a paso</h2>
       ${guideHtml}
     </div>`;
   document.body.appendChild(container);

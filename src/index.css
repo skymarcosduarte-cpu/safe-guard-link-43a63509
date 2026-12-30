@@ -813,14 +813,9 @@ html, body {
 }
 
 /* Home keeps color as a wayfinding accent, not a full-tile background. */
-.home-shortcut[data-section="map"] { --shortcut-color: var(--home-map); }
-.home-shortcut[data-section="alerts"] { --shortcut-color: var(--home-alerts); }
 .home-shortcut[data-section="transit"] { --shortcut-color: var(--home-transit); }
 .home-shortcut[data-section="resources"] { --shortcut-color: var(--home-resources); }
-.home-shortcut[data-section="community"] { --shortcut-color: var(--home-community); }
 .home-shortcut[data-section="settings"] { --shortcut-color: var(--home-settings); }
-.home-shortcut[data-section="status"] { --shortcut-color: var(--home-mesh); }
-.home-shortcut[data-section="detector"] { --shortcut-color: var(--rosa-mexicano); }
 .home-shortcut {
   background: hsl(var(--background));
   color: hsl(var(--foreground));

@@ -131,7 +131,7 @@ export const FloatingHelpButton: React.FC<FloatingHelpButtonProps> = ({ classNam
 
   const handleOpenUserGuide = () => {
     setIsExpanded(false);
-    navigate('/guia');
+    navigate('/guia-paso-a-paso');
   };
 
   const submitFeedback = async () => {
@@ -300,7 +300,7 @@ export const FloatingHelpButton: React.FC<FloatingHelpButtonProps> = ({ classNam
                   onClick={handleOpenInstallTutorial}
                 >
                   <Download className="w-4 h-4 text-accent" />
-                  <span>Cómo Descargar la App</span>
+                  <span>Cómo Instalar la App</span>
                 </Button>
                 <Button
                   variant="ghost"

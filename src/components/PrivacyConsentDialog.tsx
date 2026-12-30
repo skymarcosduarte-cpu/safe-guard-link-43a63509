@@ -96,7 +96,7 @@ export const PrivacyConsentDialog: React.FC<PrivacyConsentDialogProps> = ({
               <p className="text-muted-foreground">
                 Comunidad SOS es una plataforma de apoyo voluntario para emergencias.
                 Su objetivo es facilitar la comunicación y coordinación entre miembros de la
-                comunidad durante situaciones de emergencia, sismos y desastres naturales.
+                comunidad durante viajes y situaciones de emergencia.
               </p>
             </div>
 
@@ -107,13 +107,13 @@ export const PrivacyConsentDialog: React.FC<PrivacyConsentDialogProps> = ({
                 Compartir Ubicación en Tiempo Real
               </h3>
               <p className="text-muted-foreground mb-3">
-                Al activar esta opción, tu ubicación será visible para otros miembros
-                verificados de la comunidad. Esta información se utiliza exclusivamente para:
+                Tu ubicación se guarda y se muestra a otros miembros sólo mientras tienes un
+                viaje activo, y cuando envías una alerta SOS. Se utiliza exclusivamente para:
               </p>
               <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-2">
                 <li>Facilitar la asistencia en caso de emergencia</li>
                 <li>Permitir que rescatistas te localicen si solicitas ayuda</li>
-                <li>Coordinar respuestas comunitarias ante desastres</li>
+                <li>Dar seguimiento a tus viajes y avisar si te atrasas</li>
               </ul>
             </div>
 
@@ -202,7 +202,7 @@ export const PrivacyConsentDialog: React.FC<PrivacyConsentDialogProps> = ({
                 Compartir mi ubicación con la comunidad
               </p>
               <p className="text-xs text-muted-foreground">
-                Otros miembros podrán ver tu ubicación en el mapa
+                Durante tus viajes y cuando envíes un SOS
               </p>
             </div>
           </button>

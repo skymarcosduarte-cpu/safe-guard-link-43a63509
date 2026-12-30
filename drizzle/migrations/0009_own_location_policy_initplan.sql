@@ -1,0 +1,1 @@
+ALTER POLICY "Users can view their own location" ON public.user_locations USING ((SELECT auth.uid()) = user_id);

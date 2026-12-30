@@ -3,6 +3,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { calculateDistance } from './useLocation';
+import { refreshActiveTrip, useHasActiveTrip } from '@/lib/tripTracking';
 import { getArrivalRadiusMeters } from './useAlertSettings';
 
 // Arrival detection radius in kilometers
@@ -20,6 +21,7 @@ interface ActiveTrip {
 }
 
 export function useAutoArrivalDetection() {
+  const hasActiveTrip = useHasActiveTrip();
   const processingRef = useRef(false);
 
   // Check if user has arrived at destination based on GPS
@@ -93,6 +95,7 @@ export function useAutoArrivalDetection() {
                 .eq('id', trip.id);
 
               if (!updateError) {
+                void refreshActiveTrip(trip.user_id);
                 toast.success(
                   `✅ ¡Llegada detectada! Tu viaje a ${trip.destination} se marcó como completado automáticamente.`,
                   { duration: 6000 }
@@ -139,6 +142,7 @@ export function useAutoArrivalDetection() {
 
   // Run check on mount and periodically every 60 seconds
   useEffect(() => {
+    if (!hasActiveTrip) return;
     const timer = setTimeout(() => {
       checkArrival();
     }, 2000);
@@ -151,7 +155,7 @@ export function useAutoArrivalDetection() {
       clearTimeout(timer);
       clearInterval(interval);
     };
-  }, [checkArrival]);
+  }, [checkArrival, hasActiveTrip]);
 
   return { checkArrival };
 }

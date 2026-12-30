@@ -73,17 +73,13 @@ import { UpdateButton, InstallButton } from '@/components/UpdatePrompt';
 import { isNative } from '@/lib/capacitor';
 
 import { supabase } from '@/integrations/supabase/client';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
-import { useWebPushSubscription } from '@/hooks/useWebPushSubscription';
 import { useAlertSettings } from '@/hooks/useAlertSettings';
-import { playSubtleAlert, playUrgentAlert } from '@/lib/alertSound';
 import type { UserRole } from '@/types';
 import { cn } from '@/lib/utils';
 import { useUserDataExport } from '@/hooks/useUserDataExport';
 import { Badge } from '@/components/ui/badge';
 import { ComprehensiveTutorial } from '@/components/ComprehensiveTutorial';
 import { UserGuideStepByStep } from '@/components/UserGuideStepByStep';
-import { Clave100DrillScheduler } from '@/components/Clave100DrillScheduler';
 import { ProfileEditDialog } from '@/components/ProfileEditDialog';
 import QRCode from 'qrcode';
 import { toast } from 'sonner';
@@ -124,9 +120,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onLogout
 }) => {
   const { user, profile, role, signOut, updateProfile, updateRole, deleteAccount } = useAuth();
-  const { permission, isSupported, requestPermission, showEarthquakeNotification } = usePushNotifications();
-  const { isSupported: webPushSupported, isSubscribed: webPushSubscribed, subscribe: subscribeToPush } = useWebPushSubscription();
-  const { helpRequestSounds, earthquakeSounds, setHelpRequestSounds, setEarthquakeSounds } = useAlertSettings();
+  const { helpRequestSounds, setHelpRequestSounds } = useAlertSettings();
+  const isSupported = 'Notification' in window;
+  const [permission, setPermission] = useState<NotificationPermission>(isSupported ? Notification.permission : 'denied');
   const { loading: loadingDataExport, data: userDataExport, fetchAllUserData, downloadAsJson } = useUserDataExport();
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [showDataExportDialog, setShowDataExportDialog] = useState(false);
@@ -177,7 +173,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [showTutorial, setShowTutorial] = useState(false);
   const [showUserGuide, setShowUserGuide] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
-  const [showDrillScheduler, setShowDrillScheduler] = useState(false);
   const [showProfileEditDialog, setShowProfileEditDialog] = useState(false);
 
 
@@ -185,117 +180,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const handleRequestPermission = async () => {
     setRequestingPermission(true);
-    const granted = await requestPermission();
-    // If permission granted, also subscribe to web push
-    if (granted && webPushSupported && !webPushSubscribed) {
-      await subscribeToPush();
-    }
-    setRequestingPermission(false);
-  };
-
-  const handleEnableBackgroundNotifications = async () => {
-    setRequestingPermission(true);
     try {
-      // First ensure we have permission
-      if (permission !== 'granted') {
-        const granted = await requestPermission();
-        if (!granted) {
-          toast.error('Se requiere permiso de notificaciones');
-          setRequestingPermission(false);
-          return;
-        }
-      }
-      // Then subscribe to web push
-      if (webPushSupported) {
-        const success = await subscribeToPush();
-        if (success) {
-          toast.success('Notificaciones en segundo plano activadas', {
-            description: 'Recibirás alertas y mensajes aunque la app esté cerrada.',
-          });
-        } else {
-          toast.error('No se pudo activar', {
-            description: 'Intenta cerrar y volver a abrir la app.',
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Error enabling background notifications:', error);
-      toast.error('Error al activar notificaciones');
-    }
-    setRequestingPermission(false);
-  };
-
-  // Test notification
-  const handleTestNotification = () => {
-    // First, play a sound so user always gets feedback
-    playSubtleAlert();
-
-    // Check if notifications are supported
-    if (!isSupported) {
-      toast.info('Tu navegador no soporta notificaciones nativas', {
-        description: 'Recibirás alertas visuales y sonoras dentro de la app.',
-      });
-      return;
-    }
-
-    // Check permission status
-    if (permission !== 'granted') {
-      toast.warning('Permisos de notificación no concedidos', {
-        description: 'Activa las notificaciones arriba para recibir alertas.',
-        action: {
-          label: 'Activar',
-          onClick: handleRequestPermission,
-        },
-      });
-      return;
-    }
-
-    const testQuake = {
-      id: 'test-123',
-      type: 'Feature' as const,
-      properties: {
-        mag: 5.2,
-        place: '10km NE de Ciudad de Prueba (TEST)',
-        time: Date.now(),
-        updated: Date.now(),
-        tz: null,
-        url: '',
-        detail: '',
-        felt: null,
-        cdi: null,
-        mmi: null,
-        alert: null,
-        status: 'automatic',
-        tsunami: 0,
-        sig: 500,
-        net: 'test',
-        code: 'test123',
-        ids: ',test123,',
-        sources: ',test,',
-        types: ',origin,',
-        nst: null,
-        dmin: null,
-        rms: 0.5,
-        gap: null,
-        magType: 'ml',
-        type: 'earthquake',
-        title: 'M 5.2 - 10km NE de Ciudad de Prueba'
-      },
-      geometry: {
-        type: 'Point' as const,
-        coordinates: [-99.1332, 19.4326, 10] as [number, number, number]
-      }
-    };
-
-    const sent = showEarthquakeNotification(testQuake, 15);
-    if (sent) {
-      toast.success('Notificación de prueba enviada', {
-        description: 'Deberías verla en tu dispositivo.',
-      });
-    } else {
-      toast.error('No se pudo enviar la notificación', {
-        description: 'Revisa los permisos del navegador.',
-      });
+      setPermission(await Notification.requestPermission());
+    } finally {
+      setRequestingPermission(false);
     }
   };
 
@@ -748,35 +636,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </Card>
         )}
 
-        {/* Simulacro Clave 100 - Only for Zombie and El Lagarto */}
-        {user && ['7c823685-369d-4f62-8459-80486832ba1a', '0e0d5ee7-628d-4a98-af26-b60ede2536ce'].includes(user.id) && (
-          <Card className="bg-card border-border border-amber-500/30">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center">
-                    <Bell className="w-5 h-5 text-amber-500" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground">Simulacro Clave 100</p>
-                    <p className="text-xs text-muted-foreground">
-                      Programar simulacros de emergencia
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowDrillScheduler(true)}
-                  className="border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
-                >
-                  Programar
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Connection Status */}
         <Card className="bg-card border-border">
           <CardHeader className="pb-2">
@@ -947,10 +806,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </div>
                 <div>
                   <Label htmlFor="share-location" className="text-foreground font-medium">
-                    Compartir ubicación en tiempo real
+                    Compartir mi ubicación
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Otros miembros verán tu ubicación en el mapa
+                    Otros miembros la verán durante tus viajes y cuando envíes un SOS
                   </p>
                 </div>
               </div>
@@ -1077,7 +936,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Indica si puedes brindar asistencia médica en emergencias. Tu ubicación se mostrará con un icono especial (sin tu nombre).
+              Indica si puedes brindar asistencia médica en emergencias. Quien pida ayuda por SOS lo verá si le respondes.
             </p>
             
             <div className="space-y-4">
@@ -1255,7 +1114,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="mt-4 p-3 bg-safe/10 rounded-lg border border-safe/20">
                 <p className="text-xs text-safe flex items-center gap-2">
                   <HeartPulse className="w-4 h-4" />
-                  Tu icono en el mapa mostrará que puedes asistir
+                  Quien pida ayuda verá que puedes asistir
                 </p>
               </div>
             )}
@@ -1377,87 +1236,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <CardTitle className="flex items-center gap-2 text-base">
               <Bell className="w-5 h-5" />
               Notificaciones
-              {/* Push Status Badge - Prominent display */}
-              {webPushSupported && (
-                <Badge 
-                  variant={webPushSubscribed ? "default" : "destructive"}
-                  className={cn(
-                    "ml-auto text-xs font-bold animate-pulse",
-                    webPushSubscribed 
-                      ? "bg-safe text-safe-foreground" 
-                      : "bg-destructive text-destructive-foreground"
-                  )}
-                >
-                  {webPushSubscribed ? '🔔 PUSH ACTIVO' : '🔕 PUSH NO ACTIVO'}
-                </Badge>
-              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Critical Push Status Banner */}
-            {webPushSupported && !webPushSubscribed && (
-              <div className="p-4 rounded-lg bg-destructive/20 border-2 border-destructive animate-pulse">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 rounded-full bg-destructive/30 flex items-center justify-center">
-                    <BellOff className="w-6 h-6 text-destructive" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-bold text-destructive text-lg">
-                      ⚠️ Push NO Activo
-                    </p>
-                    <p className="text-sm text-destructive/80">
-                      No recibirás alertas de emergencia si cierras la app
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  size="lg"
-                  variant="destructive"
-                  onClick={handleEnableBackgroundNotifications}
-                  disabled={requestingPermission}
-                  className="w-full font-bold text-base"
-                >
-                  {requestingPermission ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                      Activando...
-                    </>
-                  ) : (
-                    <>
-                      <Bell className="w-5 h-5 mr-2" />
-                      ACTIVAR PUSH AHORA
-                    </>
-                  )}
-                </Button>
-                <p className="text-xs text-destructive/70 mt-2 text-center">
-                  Por seguridad, es crítico activar las notificaciones push para emergencias
-                </p>
-              </div>
-            )}
-
-            {/* Push Active Success Banner */}
-            {webPushSupported && webPushSubscribed && (
-              <div className="p-4 rounded-lg bg-safe/20 border-2 border-safe">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-safe/30 flex items-center justify-center">
-                    <Bell className="w-6 h-6 text-safe" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-bold text-safe text-lg">
-                      ✅ Push Activo
-                    </p>
-                    <p className="text-sm text-safe/80">
-                      Recibirás alertas de emergencia aunque la app esté cerrada
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
             <p className="text-sm text-muted-foreground">
-              Recibe alertas de sismos cercanos incluso cuando la app está en segundo plano.
+              Recibe un aviso cuando alguien pida ayuda o un viaje se atrase. Funciona mientras M.A.T.S. está abierta.
             </p>
-            
+
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
               <div className="flex items-center gap-3">
                 {permission === 'granted' ? (
@@ -1518,53 +1303,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </div>
             )}
 
-            {permission === 'granted' && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleTestNotification}
-                className="w-full"
-              >
-                <Bell className="w-4 h-4 mr-2" />
-                Probar Notificación
-              </Button>
-            )}
-
             {/* Sound toggles */}
             <div className="border-t border-border pt-4 mt-4 space-y-4">
               <p className="text-sm font-medium text-foreground">Sonidos de alerta</p>
               
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-10 h-10 rounded-full flex items-center justify-center",
-                    earthquakeSounds ? "bg-warning/10" : "bg-muted"
-                  )}>
-                    {earthquakeSounds ? (
-                      <Volume2 className="w-5 h-5 text-warning" />
-                    ) : (
-                      <VolumeX className="w-5 h-5 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="earthquake-sounds" className="text-foreground font-medium">
-                      Alertas sísmicas
-                    </Label>
-                    <p className="text-xs text-muted-foreground">
-                      Sonido al detectar sismos cercanos
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  id="earthquake-sounds"
-                  checked={earthquakeSounds}
-                  onCheckedChange={setEarthquakeSounds}
-              />
-              </div>
-
-
-
-
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className={cn(
@@ -1579,7 +1321,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                   <div>
                     <Label htmlFor="help-sounds" className="text-foreground font-medium">
-                      Solicitudes de ayuda
+                      Alertas SOS
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       Sonido cuando alguien pide ayuda
@@ -1621,7 +1363,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             {!isNative() ? (
               <div>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Instala la app para acceder más rápido y recibir notificaciones.
+                  Agrega M.A.T.S. a tu pantalla de inicio para abrirla más rápido.
                 </p>
                 <InstallButton />
               </div>
@@ -1707,7 +1449,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="text-left">
                 <p className="font-medium">SOS ACTIVO</p>
                 <p className="text-xs text-muted-foreground">
-                  Acceso completo: invitaciones, marketplace, responder alertas
+                  Responder y cerrar alertas SOS, e invitar miembros
                 </p>
               </div>
               {changingRole && role !== 'SOS_ACTIVO' && (
@@ -1747,7 +1489,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="text-left">
                 <p className="font-medium">FAMILIAR</p>
                 <p className="text-xs text-muted-foreground">
-                  Funciones básicas: pánico, tránsito, reportes de sismos
+                  Botón SOS, viajes y recursos
                 </p>
               </div>
               {changingRole && role !== 'FAMILIAR' && (
@@ -1851,8 +1593,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </DialogTitle>
             <DialogDescription>
               {passwordFlow === 'recovery'
-                ? 'Por seguridad, define una nueva contraseña para tu cuenta (mínimo 6 caracteres).'
-                : 'Ingresa tu nueva contraseña. Debe tener al menos 6 caracteres.'}
+                ? 'Por seguridad, define una nueva contraseña para tu cuenta (mínimo 8 caracteres).'
+                : 'Ingresa tu nueva contraseña. Debe tener al menos 8 caracteres.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -2107,7 +1849,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <p className="text-muted-foreground">
                   Comunidad SOS es una plataforma de apoyo voluntario para emergencias.
                   Su objetivo es facilitar la comunicación y coordinación entre miembros de la
-                  comunidad durante situaciones de emergencia, sismos y desastres naturales.
+                  comunidad durante viajes y situaciones de emergencia.
                 </p>
               </div>
 
@@ -2118,13 +1860,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   Compartir Ubicación en Tiempo Real
                 </h3>
                 <p className="text-muted-foreground mb-3">
-                  Al activar esta opción, tu ubicación será visible para otros miembros
-                  verificados de la comunidad. Esta información se utiliza exclusivamente para:
+                  Tu ubicación se guarda y se muestra a otros miembros sólo mientras tienes un
+                  viaje activo, y cuando envías una alerta SOS. Se utiliza exclusivamente para:
                 </p>
                 <ul className="list-disc list-inside text-muted-foreground space-y-1 ml-2">
                   <li>Facilitar la asistencia en caso de emergencia</li>
                   <li>Permitir que rescatistas te localicen si solicitas ayuda</li>
-                  <li>Coordinar respuestas comunitarias ante desastres</li>
+                  <li>Dar seguimiento a tus viajes y avisar si te atrasas</li>
                 </ul>
               </div>
 
@@ -2443,8 +2185,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </DialogTitle>
             <DialogDescription>
               {pendingMedicalDisable === 'has_first_aid_kit' 
-                ? 'Tu icono en el mapa dejará de mostrar que tienes botiquín disponible. ¿Estás seguro?' 
-                : 'Tu icono en el mapa dejará de mostrar que tienes ambulancia disponible. ¿Estás seguro?'}
+                ? 'Ya no se mostrará que tienes botiquín disponible. ¿Estás seguro?' 
+                : 'Ya no se mostrará este recurso como disponible. ¿Estás seguro?'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col sm:flex-row gap-2">
@@ -2489,12 +2231,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <AdminPanel
         open={showAdminPanel}
         onClose={() => setShowAdminPanel(false)}
-      />
-
-      {/* Clave 100 Drill Scheduler - Only for authorized users */}
-      <Clave100DrillScheduler
-        open={showDrillScheduler}
-        onClose={() => setShowDrillScheduler(false)}
       />
 
       {/* Profile Edit Dialog */}

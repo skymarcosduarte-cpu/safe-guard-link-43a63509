@@ -1,7 +1,6 @@
 // Geolocation Hook for COMUNIDAD EX SOS
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import type { GeoPosition } from '@/types';
 
 interface LocationState {
@@ -47,69 +46,6 @@ export function useLocation(options: UseLocationOptions = {}) {
     timestamp: pos.timestamp,
   });
 
-  // Sync position to database for other users to see
-  const syncPositionToDb = useCallback(async (pos: GeoPosition) => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      let user = session?.user ?? null;
-
-      if (!user) {
-        // Fallback to getUser + refresh for cases where session cache is stale
-        const { data: userData } = await supabase.auth.getUser();
-        user = userData.user;
-      }
-
-      if (!user) {
-        // Session may have expired — try refreshing before giving up
-        console.warn('[useLocation] No user from session/getUser, refreshing session...');
-        const { data: refreshData, error: refreshErr } = await supabase.auth.refreshSession();
-        if (refreshErr || !refreshData.user) {
-          console.error('[useLocation] Session refresh failed, cannot sync location');
-          return;
-        }
-        user = refreshData.user;
-        console.log('[useLocation] Session recovered after refresh');
-      }
-
-      const payload = {
-        user_id: user.id,
-        lat: pos.lat,
-        lng: pos.lng,
-        accuracy: pos.accuracy,
-        heading: pos.heading,
-        speed: pos.speed,
-        is_online: true,
-        updated_at: new Date().toISOString(),
-      };
-
-      const { error } = await supabase
-        .from('user_locations')
-        .upsert(payload, { onConflict: 'user_id' });
-
-      // If RLS error, try refreshing session and retry once
-      if (error && (error.code === '42501' || error.message?.includes('row-level security'))) {
-        console.warn('[useLocation] RLS error, refreshing session and retrying...');
-        const { error: refreshError } = await supabase.auth.refreshSession();
-        if (!refreshError) {
-          const { error: retryError } = await supabase
-            .from('user_locations')
-            .upsert(payload, { onConflict: 'user_id' });
-          if (retryError) {
-            console.error('[useLocation] Retry after refresh failed:', retryError.message);
-          } else {
-            console.log('[useLocation] Location synced after session refresh');
-          }
-        } else {
-          console.error('[useLocation] Session refresh failed:', refreshError.message);
-        }
-      } else if (error) {
-        console.error('Error syncing location to DB:', error.message);
-      }
-    } catch (error) {
-      console.error('Error syncing location to DB:', error);
-    }
-  }, []);
-
   // Handle position update
   const handlePosition = useCallback((pos: GeolocationPosition) => {
     const geoPos = convertPosition(pos);
@@ -119,9 +55,7 @@ export function useLocation(options: UseLocationOptions = {}) {
       loading: false,
       error: null,
     }));
-    // Sync to database so other users can see
-    syncPositionToDb(geoPos);
-  }, [syncPositionToDb]);
+  }, []);
 
   // Handle error with automatic retry for timeout
   const handleError = useCallback((err: GeolocationPositionError) => {
@@ -250,30 +184,14 @@ export function useLocation(options: UseLocationOptions = {}) {
     );
   }, [opts.enableHighAccuracy, opts.timeout, opts.maximumAge, handlePosition, handleError]);
 
-  // Mark user as offline in database
-  const markOffline = useCallback(async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      await supabase
-        .from('user_locations')
-        .update({ is_online: false })
-        .eq('user_id', user.id);
-    } catch (error) {
-      console.error('Error marking offline:', error);
-    }
-  }, []);
-
   // Stop watching position
   const stopWatching = useCallback(() => {
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
       setState(prev => ({ ...prev, watching: false }));
-      markOffline();
     }
-  }, [markOffline]);
+  }, []);
 
   // Auto-watch on mount with periodic forced refresh
   useEffect(() => {
@@ -298,20 +216,11 @@ export function useLocation(options: UseLocationOptions = {}) {
       }
     }, 5000);
 
-    // Mark offline ONLY when truly closing the page (not backgrounding)
-    // pagehide fires on Android when going to background — DO NOT mark offline there
-    const handleUnload = () => {
-      // beforeunload only fires on actual page close/navigation, not on background
-      markOffline();
-    };
-    window.addEventListener('beforeunload', handleUnload);
-
     return () => {
       stopWatching();
       clearInterval(forceRefreshInterval);
-      window.removeEventListener('beforeunload', handleUnload);
     };
-  }, [opts.autoWatch, startWatching, stopWatching, markOffline, handlePosition]);
+  }, [opts.autoWatch, startWatching, stopWatching, handlePosition]);
 
   // Request permission (for UI purposes)
   const requestPermission = useCallback(async () => {

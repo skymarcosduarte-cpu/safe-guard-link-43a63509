@@ -2,7 +2,7 @@
 // Road + Flight transit tracking with incident reports
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Car, AlertTriangle, Plus, MapPin, Clock, Loader2, ThumbsUp, Download, FileText, Navigation, Pencil, Trash2, MoreVertical, History, Filter, Calendar, CheckCircle, XCircle, Route, Map, Users, ChevronDown, Gauge, Mic, MicOff, MessageCircle, Share2, X, ExternalLink } from 'lucide-react';
+import { Car, AlertTriangle, Plus, MapPin, Clock, Loader2, ThumbsUp, Download, FileText, Navigation, Pencil, Trash2, MoreVertical, History, Filter, Calendar, CheckCircle, XCircle, Route, Map, Users, ChevronDown, Gauge, Mic, MicOff, Share2, X, ExternalLink } from 'lucide-react';
 import { CdmxAdvisories } from '@/components/CdmxAdvisories';
 import { TransitTypeIcon } from '@/components/TransitTypeIcon';
 import { BackToHomeButton } from '@/components/BackToHomeButton';
@@ -43,6 +43,7 @@ import { useCommunityTripsHistory, type CommunityTripHistory } from '@/hooks/use
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client';
+import { setHasActiveTrip } from '@/lib/tripTracking';
 import { toast } from 'sonner';
 import type { TransitType, ReportCategory, ReportSeverity, UserRole } from '@/types';
 import { cn } from '@/lib/utils';
@@ -121,7 +122,6 @@ const getFlightTrackerUrl = (flightNumber: string) => {
 
 interface TransitScreenProps {
   userRole?: UserRole;
-  onOpenMessaging?: (userId: string, userName: string | null) => void;
   onGoHome?: () => void;
 }
 
@@ -153,7 +153,6 @@ interface TransitTrip {
 
 export const TransitScreen: React.FC<TransitScreenProps> = ({
   userRole = 'RESCATISTA',
-  onOpenMessaging,
   onGoHome
 }) => {
   const isMobile = useIsMobile();
@@ -358,6 +357,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
       
       const trips = data as TransitTrip[];
       setMyTrips(trips);
+      setHasActiveTrip(trips.some(trip => trip.status === 'ACTIVE'));
       
       // Cache trips for offline/instant loading
       await cacheMyTrips(trips);
@@ -781,7 +781,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
         // Don't fail trip creation if notification fails
       }
 
-      toast.success('¡Viaje registrado! Tu ubicación será visible en el mapa.');
+      toast.success('¡Viaje registrado! Tu ubicación será visible para la comunidad hasta que llegues.');
       setShowTripDialog(false);
       resetTripForm();
       fetchMyTrips(); // Refresh trips list
@@ -1477,7 +1477,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                                     }
                                   });
                                 } catch (notifyError) { console.error('[TransitScreen] notify error:', notifyError); }
-                                toast.success('¡Viaje completado! Todos los usuarios activos fueron notificados.');
+                                toast.success('¡Viaje completado! Avisamos a la comunidad.');
                                 fetchMyTrips();
                                 setArrivalDialogTrip({ ...trip, arrived_at: arrivedAt, status: 'ARRIVED' });
                               } catch (e2) {
@@ -1518,7 +1518,7 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                                   console.error('[TransitScreen] Error notifying users:', notifyError);
                                 }
                                 
-                                toast.success('¡Viaje completado! Todos los usuarios activos fueron notificados.');
+                                toast.success('¡Viaje completado! Avisamos a la comunidad.');
                                 fetchMyTrips();
                                 
                                 setArrivalDialogTrip({ ...trip, arrived_at: arrivedAt, status: 'ARRIVED' });
@@ -1777,16 +1777,6 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
                                 size="sm"
                                 showLabel={false}
                               />
-                              {onOpenMessaging && trip.user_id !== currentUserId && (
-                                <Button
-                                  size="sm"
-                                  variant="default"
-                                  className="text-xs gap-2"
-                                  onClick={() => onOpenMessaging(trip.user_id, displayName)}
-                                >
-                                  <MessageCircle className="w-3.5 h-3.5" />
-                                </Button>
-                              )}
                             </div>
                           </CardContent>
                         </Card>
@@ -2763,22 +2753,9 @@ export const TransitScreen: React.FC<TransitScreenProps> = ({
               </div>
 
               <div className="flex gap-2">
-                {onOpenMessaging && selectedCommunityTrip.user_id !== currentUserId && (
-                  <Button
-                    variant="default"
-                    className="flex-1 gap-2"
-                    onClick={() => {
-                      onOpenMessaging(selectedCommunityTrip.user_id, selectedCommunityTrip.nickname || null);
-                      setSelectedCommunityTrip(null);
-                    }}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Enviar mensaje
-                  </Button>
-                )}
                 <Button
                   variant="outline"
-                  className={onOpenMessaging && selectedCommunityTrip.user_id !== currentUserId ? '' : 'w-full'}
+                  className="w-full"
                   onClick={() => setSelectedCommunityTrip(null)}
                 >
                   Cerrar

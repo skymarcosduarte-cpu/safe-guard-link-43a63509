@@ -6,14 +6,12 @@
  * This hook provides complete emergency video recording functionality:
  * - Records 15-second video clips automatically (max 5 minutes / 20 clips)
  * - Uploads clips to private storage bucket with 7-day signed URLs
- * - Posts alerts to community chat with GPS location
  * - Notifies emergency contacts via WhatsApp after recording ends
  * - Allows copying all clip links to clipboard
  * 
  * REQUIREMENTS:
  * - Tables: emergency_streams, emergency_stream_clips
  * - Storage bucket: emergency-streams (private)
- * - Table: community_messages (for chat posts)
  * - Table: emergency_contacts (for WhatsApp notifications)
  * 
  * PORTABLE: Copy this file + EmergencyStreamButton.tsx + useEmergencyNotification.ts
@@ -201,23 +199,6 @@ export function useEmergencyStream() {
   // DATABASE FUNCTIONS
   // ============================================
 
-  /** Post message to community chat */
-  const postToCommunityChat = useCallback(async (message: string) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { error } = await supabase.from('community_messages').insert({
-      sender_id: user.id,
-      message,
-      // IMPORTANT: keep emergency posts visible in the default community chat
-      context_type: 'general',
-    });
-
-    if (error) {
-      console.error('[useEmergencyStream] Chat post error:', error);
-    }
-  }, []);
-
   /** Save clip record to database */
   const saveClipRecord = useCallback(async (videoUrl: string, clipNumber: number) => {
     if (!userIdRef.current || !streamIdRef.current) return;
@@ -289,22 +270,8 @@ export function useEmergencyStream() {
 
     // Save to database
     await saveClipRecord(videoUrl, clipNumber);
-    const shareUrl = (await signClipUrl(videoUrl)) ?? '';
-
-    // Get fresh location
-    const location = await getCurrentLocation();
-    const locationLink = location 
-      ? `https://maps.google.com/?q=${location.lat},${location.lng}`
-      : 'Ubicación no disponible';
-
-    // Post to community chat (only first 3 clips to avoid spam)
-    if (clipNumber <= 3) {
-      const clipMessage = `🎥 **Clip #${clipNumber} de emergencia** de ${userNameRef.current}\n📍 ${locationLink}\n▶️ Ver video (1 h): ${shareUrl}`;
-      await postToCommunityChat(clipMessage);
-    }
-
     setState(prev => ({ ...prev, clipCount: clipNumber }));
-  }, [uploadClip, saveClipRecord, getCurrentLocation, postToCommunityChat]);
+  }, [uploadClip, saveClipRecord, getCurrentLocation]);
 
   /** Start recording a single clip */
   const startClipRecording = useCallback(() => {
@@ -513,14 +480,6 @@ export function useEmergencyStream() {
 
       streamIdRef.current = streamData.id;
 
-      // Post initial message to community chat
-      const locationLink = locationRef.current
-        ? `https://maps.google.com/?q=${locationRef.current.lat},${locationRef.current.lng}`
-        : 'Ubicación no disponible';
-
-      const startMessage = `🚨 **TRANSMISIÓN DE EMERGENCIA** 🚨\n\n${userNameRef.current} está transmitiendo en vivo. Puede ser una emergencia.\n\n📍 Ubicación: ${locationLink}\n\n⚠️ Por favor mantente alerta.`;
-      await postToCommunityChat(startMessage);
-
       // Notify about emergency contacts (don't open WhatsApp during recording)
       const contacts = await getEmergencyContacts();
       if (contacts.length > 0) {
@@ -569,7 +528,7 @@ export function useEmergencyStream() {
       }));
       toast.error(errorMessage);
     }
-  }, [getCurrentLocation, startClipRecording, rotateClip, postToCommunityChat, getEmergencyContacts, cleanup]);
+  }, [getCurrentLocation, startClipRecording, rotateClip, getEmergencyContacts, cleanup]);
 
   /** Stop emergency stream */
   const stopStream = useCallback(async () => {
@@ -657,16 +616,6 @@ export function useEmergencyStream() {
         console.warn('[useEmergencyStream] Finalize stream update failed:', e);
       }
 
-      try {
-        const endMessage = `✅ **Transmisión finalizada** de ${userNameRef.current}\n📹 ${finalClipCount} clips grabados\n📍 Última ubicación: ${locationLink}`;
-        await Promise.race([
-          postToCommunityChat(endMessage),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000)),
-        ]);
-      } catch (e) {
-        console.warn('[useEmergencyStream] Finalize chat post failed:', e);
-      }
-
       // Give the last clip a moment to finish processing, then show share UI
       setTimeout(() => {
         try {
@@ -681,7 +630,7 @@ export function useEmergencyStream() {
     setTimeout(() => {
       cleanup();
     }, 1500);
-  }, [cleanup, getCurrentLocation, postToCommunityChat, showSharingOptions]);
+  }, [cleanup, getCurrentLocation, showSharingOptions]);
 
   // Cleanup on unmount
   useEffect(() => {

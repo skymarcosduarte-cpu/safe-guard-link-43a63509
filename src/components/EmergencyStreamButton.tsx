@@ -104,7 +104,6 @@ export function EmergencyStreamButton({ className }: EmergencyStreamButtonProps)
 
     const lastProcessed = clipCount;
     const nextClip = clipCount + 1;
-    const isPostingToChat = nextClip <= 3;
 
     return (
       <div
@@ -174,14 +173,6 @@ export function EmergencyStreamButton({ className }: EmergencyStreamButtonProps)
               <li className="flex items-center gap-2 text-white/90">
                 <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
                 <span>Clips guardados: <strong className="text-white">{lastProcessed}</strong></span>
-              </li>
-              <li className="flex items-center gap-2 text-white/90">
-                {isPostingToChat ? (
-                  <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-yellow-400 flex-shrink-0" />
-                )}
-                <span>Chat: {isPostingToChat ? 'enviando clips' : 'solo primeros 3'}</span>
               </li>
               <li className="flex items-center gap-2 text-white/90">
                 <AlertCircle className="w-4 h-4 text-blue-400 flex-shrink-0" />
@@ -259,16 +250,15 @@ export function EmergencyStreamButton({ className }: EmergencyStreamButtonProps)
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-3 text-left">
               <p>
-                Esta función graba video en vivo y lo comparte automáticamente con la comunidad 
-                para documentar emergencias.
+                Esta función graba video y lo guarda en Ajustes, en «Mis grabaciones», para documentar emergencias.
               </p>
               
               <div className="bg-muted rounded-lg p-3 space-y-2 text-sm">
                 <p className="font-medium text-foreground">📹 ¿Qué sucederá?</p>
                 <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                   <li>Se grabarán clips de 15 segundos automáticamente</li>
-                  <li>Cada clip se publicará en el chat comunitario</li>
-                  <li>Se notificará a tus contactos de emergencia</li>
+                  <li>Sólo tú verás los clips hasta que los compartas</li>
+                  <li>Al terminar podrás enviarlos a tus contactos</li>
                   <li>Se incluirá tu ubicación GPS</li>
                   <li>Los videos estarán disponibles por 7 días</li>
                   <li>Duración máxima: 5 minutos</li>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth';
 import { playPositiveAlert, playCancelledAlert, playUrgentAlert } from '@/lib/alertSound';
 
 export interface Notification {
@@ -15,16 +16,20 @@ export interface Notification {
 }
 
 export function useNotifications() {
+  const { user } = useAuth();
+  const userId = user?.id;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const lastNotificationIdRef = useRef<string | null>(null);
 
   const fetchNotifications = useCallback(async () => {
+    if (!userId) return;
     try {
       const { data, error } = await supabase
         .from('notifications')
         .select('*')
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -38,7 +43,7 @@ export function useNotifications() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   // Show toast for new notifications based on type
   const showContactNotification = useCallback((notification: Notification) => {
@@ -112,28 +117,6 @@ export function useNotifications() {
         navigator.vibrate([100, 50, 100]);
       }
     }
-    // MAXIMUM PRIORITY: Earthquake damage report notification
-    else if (notification.type === 'quake_damage_priority' || notification.type === 'quake_damage') {
-      // Play urgent alert sound with persistent vibration
-      playUrgentAlert();
-      
-      toast.error(notification.title, {
-        description: notification.message || 'Se reportaron daños por sismo',
-        duration: 30000, // Keep visible for 30 seconds
-        icon: '🚨',
-      });
-
-      // Strong SOS-like vibration pattern
-      if ('vibrate' in navigator) {
-        navigator.vibrate([
-          500, 200, 500, 200, 500,  // S
-          200,
-          1000, 200, 1000, 200, 1000,  // O
-          200,
-          500, 200, 500, 200, 500  // S
-        ]);
-      }
-    }
     // Trip arrived with delay - user is OK
     else if (notification.type === 'trip_arrived_delayed') {
       playPositiveAlert();
@@ -197,6 +180,7 @@ export function useNotifications() {
   }, []);
 
   useEffect(() => {
+    if (!userId) return;
     fetchNotifications();
 
     // Subscribe to realtime updates
@@ -208,6 +192,7 @@ export function useNotifications() {
           event: 'INSERT',
           schema: 'public',
           table: 'notifications',
+          filter: `user_id=eq.${userId}`,
         },
         (payload) => {
           const newNotification = payload.new as Notification;
@@ -229,6 +214,7 @@ export function useNotifications() {
           event: 'UPDATE',
           schema: 'public',
           table: 'notifications',
+          filter: `user_id=eq.${userId}`,
         },
         () => {
           fetchNotifications();
@@ -250,7 +236,7 @@ export function useNotifications() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchNotifications, showContactNotification]);
+  }, [userId, fetchNotifications, showContactNotification]);
 
   const markAsRead = async (notificationId: string) => {
     try {

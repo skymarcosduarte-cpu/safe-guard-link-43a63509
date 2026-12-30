@@ -16,7 +16,6 @@ import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
-import { requestNotificationPermission } from '@/hooks/useInternalMessages';
 import { playPositiveSound } from '@/lib/alertSound';
 
 interface PanicOption {
@@ -78,6 +77,11 @@ interface PanicButtonProps {
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
+
+const requestNotificationPermission = async () => {
+  if (!('Notification' in window)) return false;
+  return (await Notification.requestPermission()) === 'granted';
+};
 
 // Vibrate helper (checks for support)
 const vibrate = (pattern: number | number[]) => {
@@ -1018,7 +1022,7 @@ export const PanicButton: React.FC<PanicButtonProps> = ({
 
       <div className="flex items-center gap-2 p-3 rounded-lg mx-4 bg-accent/10 text-foreground border border-accent/20">
         <Users className="w-4 h-4 text-accent shrink-0" />
-        <span className="text-sm">La alerta se enviará a todos los usuarios conectados</span>
+        <span className="text-sm">La recibirán quienes tengan la app abierta y la guardia por correo</span>
       </div>
 
       {/* Cancel button - fixed at bottom with safe area padding */}

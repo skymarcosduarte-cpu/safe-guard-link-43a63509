@@ -6,27 +6,7 @@ import confetti from 'canvas-confetti';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { diagLog } from '@/lib/diagnosticLogger';
-import { 
-  AlertTriangle, 
-  MapPin, 
-  Bell, 
-  Car, 
-  ChevronRight, 
-  ChevronLeft,
-  Check,
-  Heart,
-  Shield,
-  Ambulance,
-  Siren,
-  Lock,
-  X,
-  Radio,
-  Flame,
-  Users,
-  Video,
-  Phone,
-  BookOpen
-} from 'lucide-react';
+import { AlertTriangle, Car, ChevronRight, ChevronLeft, Check, Heart, Shield, Lock, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MatsLogo } from '@/components/MatsLogo';
 import { cn } from '@/lib/utils';
@@ -48,376 +28,77 @@ interface TutorialStep {
   important?: boolean;
 }
 
+const paragraphs = (items: string[]) => (
+  <div className="space-y-4">
+    {items.map((item) => <p key={item} className="text-lg leading-relaxed">{item}</p>)}
+  </div>
+);
+
 const TUTORIAL_SECTIONS: TutorialSection[] = [
   {
     id: 'welcome',
-    title: 'Bienvenida',
+    title: "Bienvenida",
     icon: <Heart className="w-6 h-6" />,
     color: 'text-primary',
     steps: [
       {
-        title: '¡Bienvenido a M.A.T.S.!',
-        content: (
-          <div className="space-y-4">
-            <p className="text-lg">
-              <strong>M.A.T.S.</strong> (Mutual Aid Tracking System) es tu app de <strong>apoyo mutuo y seguridad comunitaria</strong>.
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Siren className="w-4 h-4 text-panic flex-shrink-0" />
-                <span>Alertas SOS</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
-                <span>Mapa en vivo</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Bell className="w-4 h-4 text-warning flex-shrink-0" />
-                <span>Alertas sísmicas</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Car className="w-4 h-4 text-accent flex-shrink-0" />
-                <span>Viajes seguros</span>
-              </div>
-            </div>
-            <div className="bg-primary/10 rounded-lg p-3">
-              <p className="text-sm text-primary">
-                🤝 Esta NO es una app de seguridad privada. Es una <strong>comunidad</strong> donde nos cuidamos entre todos.
-              </p>
-            </div>
-          </div>
-        ),
-        tip: 'Instala la app en tu teléfono para recibir alertas incluso con la pantalla apagada',
+        title: "¡Bienvenido a M.A.T.S.!",
+        content: paragraphs([
+          "Una comunidad para acompañar tus viajes y pedir ayuda en una emergencia.",
+          "Abajo están Inicio, Tránsito y Ajustes. El botón rojo SOS siempre está arriba.",
+        ]),
+        tip: "Agrega M.A.T.S. a tu pantalla de inicio para abrirla con un toque",
       },
     ],
   },
   {
     id: 'emergency',
-    title: 'Emergencias',
+    title: "SOS",
     icon: <AlertTriangle className="w-6 h-6" />,
     color: 'text-panic',
     steps: [
       {
-        title: '🆘 Botón SOS y Clave 100',
-        content: (
-          <div className="space-y-4">
-            <p>
-              El <strong>Botón SOS</strong> (esquina superior derecha) envía tu ubicación a rescatistas cercanos.
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-panic/10 rounded-lg border border-panic/30">
-                <Siren className="w-5 h-5 text-panic mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-panic">SOS / Ambulancia</p>
-                  <p className="text-xs text-muted-foreground">Para emergencias personales</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-destructive/10 rounded-lg border border-destructive/30">
-                <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-destructive">CLAVE 100</p>
-                  <p className="text-xs text-muted-foreground">Solo para desastres mayores (alerta a TODOS)</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-muted rounded-lg p-3 text-sm">
-              <strong>Cuando alguien pide ayuda:</strong> Presiona "Voy en camino" y la persona verá tu ubicación en tiempo real.
-            </div>
-          </div>
-        ),
+        title: "Botón SOS",
+        content: paragraphs([
+          "Toca SOS, confirma y elige qué ayuda necesitas. Puedes agregar un mensaje o tu voz.",
+          "Lo reciben quienes tienen la app abierta, y la guardia por correo. Después puedes avisar por WhatsApp a tus contactos.",
+          "Si alguien pide ayuda, toca «Voy en camino» para avisarle que vas.",
+        ]),
+        tip: "M.A.T.S. no sustituye al 911: llama también si puedes",
         important: true,
-      },
-      {
-        title: '🎥 Grabación de Emergencia',
-        content: (
-          <div className="space-y-4">
-            <p>
-              El botón de <strong>cámara con glow rojo</strong> permite grabar video en vivo durante emergencias.
-            </p>
-            <div className="flex items-start gap-3 p-3 bg-destructive/10 rounded-lg border border-destructive/30">
-              <Video className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium text-destructive">Transmisión en Vivo</p>
-                <p className="text-xs text-muted-foreground">Clips de 15 seg automáticos al chat comunitario</p>
-              </div>
-            </div>
-            <div className="bg-muted rounded-lg p-3 text-xs space-y-1">
-              <p>• Se notifica a tus contactos de emergencia</p>
-              <p>• Incluye tu ubicación GPS</p>
-              <p>• Videos disponibles por 7 días</p>
-              <p>• SOLO tú puedes borrar tus videos</p>
-            </div>
-            <div className="bg-warning/10 border border-warning/30 rounded-lg p-2 text-xs">
-              <p className="font-medium text-warning">⚠️ Solo para emergencias reales. El mal uso causa BAJA de la red.</p>
-            </div>
-          </div>
-        ),
-        tip: 'El ícono es pequeño a propósito para grabar discretamente',
-      },
-    ],
-  },
-  {
-    id: 'map',
-    title: 'Mapa',
-    icon: <MapPin className="w-6 h-6" />,
-    color: 'text-primary',
-    steps: [
-      {
-        title: '🗺️ Mapa unificado de Comunidad',
-        content: (
-          <div className="space-y-4">
-            <p>
-              Ahora hay <strong>un solo mapa</strong>: la antigua vista "En Vivo" se integró al Mapa de Comunidad.
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-primary/10 rounded-lg border border-primary/30">
-                <Users className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-primary">Personas y viajes</p>
-                  <p className="text-xs text-muted-foreground">Miembros con apodo y nombre completo, alertas SOS, rescatistas en camino y viajes activos</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-warning/10 rounded-lg border border-warning/30">
-                <Flame className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-warning">Eventos de riesgo</p>
-                  <p className="text-xs text-muted-foreground">Incendios NASA FIRMS, ciclones, clima por punto y reportes de carretera</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-2 text-xs">
-              <p className="font-medium text-blue-600">Se eliminaron las capas inestables (las que mostraban "zoom no soportado") para un mapa más rápido.</p>
-            </div>
-          </div>
-        ),
-        tip: 'Toca cualquier marcador para ver más detalles del evento o miembro',
-      },
-
-    ],
-  },
-  {
-    id: 'alerts',
-    title: 'Alertas',
-    icon: <Bell className="w-6 h-6" />,
-    color: 'text-warning',
-    steps: [
-      {
-        title: '🔔 Alertas Sísmicas',
-        content: (
-          <div className="space-y-4">
-            <p>
-              La app detecta <strong>sismos cercanos</strong> automáticamente usando datos del USGS y SSN (México).
-            </p>
-            <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
-              <p className="font-medium text-warning text-sm mb-2">Cuando hay un sismo:</p>
-              <ol className="text-xs space-y-1 list-decimal list-inside">
-                <li>Recibes notificación con sonido y vibración</li>
-                <li>Ves magnitud, distancia y ubicación</li>
-                <li>Reportas: "¿Estás bien?" y la intensidad percibida</li>
-                <li>Puedes cerrar cada aviso con la ✕ después de leerlo</li>
-              </ol>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Configura el radio de detección (20-400km) en <strong>Ajustes → Alertas</strong>.
-            </p>
-          </div>
-        ),
-      },
-    ],
-  },
-  {
-    id: 'mesh',
-    title: 'Red Mesh',
-    icon: <Radio className="w-6 h-6" />,
-    color: 'text-primary',
-    steps: [
-      {
-        title: '📶 Red Mesh Bluetooth (sin internet)',
-        content: (
-          <div className="space-y-4">
-            <p>
-              <strong>Nuevo:</strong> comunicación de emergencia por Bluetooth cuando no hay internet ni señal celular.
-            </p>
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 text-xs space-y-1">
-              <p>• Los teléfonos cercanos retransmiten los mensajes formando una malla.</p>
-              <p>• Las alertas <strong>SOS tienen prioridad</strong> y viajan firmadas y verificadas.</p>
-              <p>• Entra desde el botón morado <strong>"Red Mesh"</strong> en Inicio y actívala.</p>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              El alcance completo requiere la app instalada como aplicación nativa (Android/iOS).
-            </p>
-          </div>
-        ),
-        important: true,
-        tip: 'Mantén el Bluetooth encendido para que la malla funcione',
       },
     ],
   },
   {
     id: 'transit',
-    title: 'Viajes',
+    title: "Viajes",
     icon: <Car className="w-6 h-6" />,
     color: 'text-accent',
     steps: [
       {
-        title: '🚗 Registro de Viajes',
-        content: (
-          <div className="space-y-4">
-            <p>
-              Registra tus viajes en carretera o en avión para que la comunidad sepa tu ruta.
-            </p>
-            <div className="bg-accent/10 rounded-lg p-3 text-sm">
-              <p className="font-medium mb-1">Incluye:</p>
-              <p className="text-xs text-muted-foreground">Origen, destino (búsqueda mejorada o toque en el mapa), ETA, tipo de transporte, placas y acompañantes</p>
-            </div>
-            <div className="bg-muted rounded-lg p-3 text-xs">
-              <strong>Vuelos:</strong> aerolínea y número de vuelo son obligatorios; la matrícula de la aeronave es opcional.
-            </div>
-            <div className="bg-safe/10 border border-safe/30 rounded-lg p-3 text-xs">
-              <strong>Llegada automática:</strong> si olvidas cerrar el viaje, la app lo cierra al detectar que llegaste. Ajusta el radio (100–500 m) en <strong>Ajustes → Alertas</strong>.
-            </div>
-            <div className="bg-muted rounded-lg p-3 text-xs">
-              <strong>Si no llegas a tiempo</strong>, se enviará una alerta automática a la comunidad.
-            </div>
-          </div>
-        ),
-      },
-    ],
-  },
-
-  {
-    id: 'community',
-    title: 'Comunidad',
-    icon: <Users className="w-6 h-6" />,
-    color: 'text-safe',
-    steps: [
-      {
-        title: '👥 Secciones de Comunidad',
-        content: (
-          <div className="space-y-4">
-            <p>
-              La sección <strong>Comunidad</strong> tiene múltiples áreas para conectar con otros miembros.
-            </p>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-start gap-2 p-2 bg-muted rounded-lg">
-                <span>🆘</span>
-                <div>
-                  <p className="font-medium">AviSOS</p>
-                  <p className="text-xs text-muted-foreground">Tablero de publicaciones y chat comunitario</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 p-2 bg-muted rounded-lg">
-                <span>📰</span>
-                <div>
-                  <p className="font-medium">Noticias</p>
-                  <p className="text-xs text-muted-foreground">Breaking news en tiempo real</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 p-2 bg-muted rounded-lg">
-                <span>🛒</span>
-                <div>
-                  <p className="font-medium">Marketplace</p>
-                  <p className="text-xs text-muted-foreground">Compra, venta e intercambio</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 p-2 bg-muted rounded-lg">
-                <span>📸</span>
-                <div>
-                  <p className="font-medium">Galería del Recuerdo</p>
-                  <p className="text-xs text-muted-foreground">Fotos y videos de momentos especiales</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        ),
-      },
-      {
-        title: '💼 Bolsa de Trabajo',
-        content: (
-          <div className="space-y-4">
-            <p>
-              Red de <strong>oportunidades laborales</strong> exclusiva para miembros de la comunidad.
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                <span className="text-lg">👤</span>
-                <div>
-                  <p className="font-medium text-blue-600">Si buscas empleo</p>
-                  <p className="text-xs text-muted-foreground">Publica tu perfil profesional</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-safe/10 rounded-lg border border-safe/30">
-                <span className="text-lg">🏢</span>
-                <div>
-                  <p className="font-medium text-safe">Si ofreces trabajo</p>
-                  <p className="text-xs text-muted-foreground">Publica vacantes y oportunidades</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-muted rounded-lg p-3 text-xs">
-              <p className="font-medium mb-1">Puedes incluir:</p>
-              <ul className="space-y-1">
-                <li>📄 Currículum Vitae (PDF o Word)</li>
-                <li>🔗 Enlace a perfil de LinkedIn</li>
-                <li>🎯 Título y experiencia profesional</li>
-              </ul>
-            </div>
-          </div>
-        ),
-        tip: 'Conecta con otros miembros para oportunidades laborales',
+        title: "Tránsito Seguro",
+        content: paragraphs([
+          "Toca «Nuevo Viaje», elige tu transporte, y escribe destino y hora estimada de llegada.",
+          "Tu ubicación se comparte sólo durante el viaje. Mantén la app abierta.",
+          "Al terminar toca «¡Ya llegué!». Si te atrasas 30 minutos, la app avisa.",
+        ]),
+        tip: "Comparte el enlace del viaje por WhatsApp con tu familia",
       },
     ],
   },
   {
     id: 'recursos',
-    title: 'RecurSOS',
+    title: "RecurSOS",
     icon: <Shield className="w-6 h-6" />,
     color: 'text-primary',
     steps: [
       {
-        title: '📞 RecurSOS — Directorio y Guías',
-        content: (
-          <div className="space-y-4">
-            <p>
-              <strong>RecurSOS</strong> está en el menú principal y contiene cuatro secciones:
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-destructive/10 rounded-lg border border-destructive/30">
-                <Phone className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-destructive">Directorio PC y Cruz Roja</p>
-                  <p className="text-xs text-muted-foreground">Protección Civil y Cruz Roja de 12 países — teléfonos, ubicaciones y marcado rápido</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-accent/10 rounded-lg border border-accent/30">
-                <BookOpen className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-accent">Guías de Emergencias</p>
-                  <p className="text-xs text-muted-foreground">Tarjetas con protocolos de primeros auxilios, evacuación, seguridad y más</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-safe/10 rounded-lg border border-safe/30">
-                <Radio className="w-5 h-5 text-safe mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-safe">Centro de Monitoreo — feeds de noticias en vivo</p>
-                  <p className="text-xs text-muted-foreground">Abre por defecto con N+, CNN en Español, Sky News y TELESUR. Cuadrículas de 1x1 a 3x3 y pantalla completa</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-warning/10 rounded-lg border border-warning/30">
-                <Radio className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium text-warning">Canal Zello</p>
-                  <p className="text-xs text-muted-foreground">Radio PoC de la comunidad EMERGENCIAS ARABA</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-safe/10 border border-safe/30 rounded-lg p-2 text-xs">
-              <p className="font-medium text-safe">📥 El directorio se descarga automáticamente y funciona SIN INTERNET</p>
-            </div>
-
-          </div>
-        ),
-        tip: 'Busca por país, ciudad o usa tu GPS para encontrar números de emergencia cercanos',
+        title: "RecurSOS",
+        content: paragraphs([
+          "Ritmo de compresiones para RCP.",
+          "Teléfonos de Protección Civil y Cruz Roja.",
+          "Guías de primeros auxilios y seguridad.",
+        ]),
       },
     ],
   },
@@ -441,7 +122,7 @@ const TUTORIAL_SECTIONS: TutorialSection[] = [
               <p className="font-medium mb-2">Próximos pasos:</p>
               <ul className="text-xs space-y-1 list-disc list-inside text-muted-foreground">
                 <li>Configura tus <strong>contactos de emergencia</strong></li>
-                <li>Activa tu <strong>ubicación</strong></li>
+                <li>Permite el uso de tu <strong>ubicación</strong></li>
                 <li>Agrega tu <strong>información médica</strong></li>
               </ul>
             </div>

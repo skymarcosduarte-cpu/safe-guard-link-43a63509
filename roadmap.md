@@ -1,3 +1,12 @@
+# Reducción a Tránsito Seguro y SOS
+- [x] Detener tareas de cada minuto, limpiar registros técnicos e instancia Tiny.
+- [x] Retirar sismos, noticias, comunidad, mapa general, Internet gratuito, Red Mesh, Detector, chats, simulacros y monitoreo.
+- [x] Ubicación sólo durante un viaje o al enviar un SOS; comprobado con cuenta temporal.
+- [ ] Publicar la versión 2.10.0 (espera autorización del dueño).
+- [ ] Después de publicar: retirar del servidor las funciones sin uso (fetch-fires, fetch-hazard-feeds, fetch-owm-weather, fetch-rss-news, fetch-skyalert, fetch-smn-alerts, fetch-ssn, fetch-ssn-rss, github-*, notify-clave100-chat, notify-quake-damage, notify-responder-contact, quake-alert-dispatch, send-drill-notifications, send-message-push, send-web-push, trigger-drill-alert). La versión publicada anterior todavía llama a varias.
+- [ ] Después de publicar: registrar 2.10.0 como versión mínima para que todos actualicen.
+- [ ] Revisar memoria, conexiones y cobro a las 24 y 72 horas (cuando el dueño lo pida).
+
 # Tránsito Seguro: botón Nuevo Viaje
 - [x] Cambiar «Nuevo» por «Nuevo Viaje», con letra más grande, relleno amplio y resplandor que late cada 1.8 s; en teléfono va en su propia fila bajo el título.
 - [x] Verificado con cuenta temporal en iPhone (390×844), teléfono pequeño (320×568) y escritorio: el botón se ve completo, sin tapar el título, y al pulsarlo abre «Registrar Viaje» con los seis medios; cincuenta y nueve pruebas pasan; dato de prueba eliminado.
@@ -15,13 +24,6 @@
 - [x] Incorporar en RecurSOS el metrónomo local a 110/min con sonido, pulso visual, vibración compatible y pantalla completa sin abrir otro sitio.
 - [x] Dos pruebas automatizadas pasan; recurso real probado aisladamente en teléfono y escritorio: sonido a 110/min, detención, pantalla completa y pausa al salir; sin errores ni desbordamiento.
 - [x] Acceso completo verificado con cuenta temporal autorizada en iPhone simulado: Inicio → RecurSOS → Ritmo de compresiones → Iniciar → Metrónomo activo → Detener → Metrónomo detenido.
-
-# Internet gratuito México
-- [x] Ampliar a 1,509 sitios únicos: 975 de CDMX y 534 de ConéctateNL en 40 municipios; excluir una coordenada errónea y 30 puntos coincidentes. Conservar fuentes y fechas sin afirmar disponibilidad en tiempo real.
-- [x] Mostrar únicamente Internet gratuito en el selector y etiquetas, sin descripciones ni ventanas de detalle.
-- [x] Veintisiete pruebas pasan; capa real verificada en Nuevo León/escritorio y CDMX/móvil, sin ventanas de detalle y con retirada de marcadores al desactivar.
-- [ ] Incorporar el catálogo nacional CFE PAIG: datos.gob.mx y el mapa CFE rechazan la descarga (403); importador preparado con plazos y conservación por fuente. No hay coordenadas verificadas para los otros 30 estados.
-- [ ] Verificar el selector desde la sesión del solicitante: no hay sesión y no pudo generarse para su cuenta.
 
 # CDMX advisories
 - [x] Fetch recent road, rain and transport publications with source and timestamps.

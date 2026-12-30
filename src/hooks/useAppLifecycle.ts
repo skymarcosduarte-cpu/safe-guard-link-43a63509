@@ -67,16 +67,6 @@ export function useAppLifecycle() {
           }
         }
         
-        // 3. Update user's online status
-        await supabase
-          .from('user_locations')
-          .update({ 
-            is_online: true,
-            updated_at: new Date().toISOString() 
-          })
-          .eq('user_id', session.user.id);
-          
-        console.log('[AppLifecycle] User online status updated');
       } else {
         console.log('[AppLifecycle] No active session found');
       }

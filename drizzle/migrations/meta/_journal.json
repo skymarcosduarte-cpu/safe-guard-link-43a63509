@@ -57,6 +57,20 @@
       "when": 1798651417990,
       "tag": "0007_index_notifications_user_created",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798652084635,
+      "tag": "0008_users_can_view_own_location",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798652156993,
+      "tag": "0009_own_location_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

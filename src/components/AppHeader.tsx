@@ -1,7 +1,7 @@
 import React, { useRef, useCallback, useState } from 'react';
 import { MatsLogo } from './MatsLogo';
-import { AlertTriangle, Phone, MessageCircle, Sun, SunDim, Users } from 'lucide-react';
-import { playUrgentSound, playSubtleSound } from '@/lib/alertSound';
+import { AlertTriangle, Phone, Sun, SunDim } from 'lucide-react';
+import { playUrgentSound } from '@/lib/alertSound';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -18,9 +18,6 @@ import { EmergencyStreamButton } from './EmergencyStreamButton';
 
 interface AppHeaderProps {
   onPanicClick: () => void;
-  unreadMessageCount: number;
-  onOpenMessages: () => void;
-  onOpenClave100Chat: () => void;
   wakeLockStatus?: {
     isSupported: boolean;
     isActive: boolean;
@@ -30,9 +27,6 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   onPanicClick,
-  unreadMessageCount,
-  onOpenMessages,
-  onOpenClave100Chat,
   wakeLockStatus,
 }) => {
   const lastActivatedAtRef = useRef(0);
@@ -147,20 +141,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <MatsLogo size={36} showText className="min-w-0" />
 
-          {/* Community chat - prominent on left side */}
-          <button
-            onClick={() => {
-              // Play short notification sound when opening chat
-              playSubtleSound();
-              onOpenClave100Chat();
-            }}
-            className="relative p-2 rounded-full bg-primary/20 hover:bg-primary/30 transition-all"
-            aria-label="Chat Todos"
-            title="Chat Todos"
-          >
-            <Users className="w-5 h-5 text-primary" />
-          </button>
-
           {/* Wake Lock Status Chip */}
           {wakeLockStatus && (
             <div
@@ -190,20 +170,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           {/* Notifications bell */}
           <NotificationsBell />
           
-          {/* Messages button with badge */}
-          <button
-            onClick={onOpenMessages}
-            className="relative p-2 rounded-full hover:bg-muted/50 transition-colors"
-            aria-label="Mensajes internos"
-          >
-            <MessageCircle className="w-5 h-5 text-foreground" />
-            {unreadMessageCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
-                {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
-              </span>
-            )}
-          </button>
-
           <button
             onPointerUp={handlePointerUp}
             onClick={handleClick}

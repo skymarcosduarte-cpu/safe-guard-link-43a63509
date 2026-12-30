@@ -30,13 +30,13 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ storagePath, className
           return;
         }
 
-        // Use public URL for the public bucket
-        const { data } = supabase.storage
+        // El bucket es privado: se necesita un enlace temporal
+        const { data } = await supabase.storage
           .from('reports_media')
-          .getPublicUrl(storagePath);
+          .createSignedUrl(storagePath, 3600);
 
-        if (data?.publicUrl) {
-          setAudioUrl(data.publicUrl);
+        if (data?.signedUrl) {
+          setAudioUrl(data.signedUrl);
         } else {
           console.error('Error getting audio public URL');
           setError(true);
